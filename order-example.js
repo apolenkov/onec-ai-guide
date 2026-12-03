@@ -8,17 +8,21 @@
   const fallback = lesson.querySelector(".demo-fallback");
   const result = lesson.querySelector("[data-demo-result]");
   const check = lesson.querySelector("[data-demo-check]");
+  const buttons = lesson.querySelector("[data-demo-buttons]");
   const confirm = lesson.querySelector("[data-demo-confirm]");
+  const cancel = lesson.querySelector("[data-demo-cancel]");
+  const retry = lesson.querySelector("[data-demo-retry]");
 
   const selected = (name) =>
     lesson.querySelector(`input[name="${name}"]:checked`).value;
 
-  function updateResult(confirmed = false) {
+  function updateResult(response) {
     const address = selected("lesson-address");
     const action = selected("lesson-action");
-    const needsConfirmation = action === "post" && address === "empty" && !confirmed;
+    const needsConfirmation = action === "post" && address === "empty" && !response;
     outcome.dataset.state = needsConfirmation ? "warning" : "success";
-    confirm.hidden = !needsConfirmation;
+    buttons.hidden = !needsConfirmation;
+    retry.hidden = !response;
 
     if (action === "draft") {
       check.textContent =
@@ -39,7 +43,15 @@
       return;
     }
 
-    if (confirmed) {
+    if (response === "cancel") {
+      check.textContent =
+        "Проверить, что после отмены новый заказ остался непроведенным и новых движений нет.";
+      result.textContent =
+        "Менеджер отменил проведение. Заказ не проведен.";
+      return;
+    }
+
+    if (response === "confirm") {
       check.textContent = "После подтверждения провести заказ по прежним правилам.";
       result.textContent =
         "Менеджер подтвердил действие. Заказ проведен без адреса.";
@@ -47,7 +59,7 @@
     }
 
     check.textContent =
-      "Показать предупреждение и после подтверждения провести заказ.";
+      "Провести заказ после подтверждения и оставить непроведенным после отмены.";
     result.textContent =
       "Адрес не заполнен. Перед проведением появится предупреждение.";
   }
@@ -62,8 +74,18 @@
   });
 
   confirm.addEventListener("click", () => {
-    updateResult(true);
+    updateResult("confirm");
     result.focus();
+  });
+
+  cancel.addEventListener("click", () => {
+    updateResult("cancel");
+    result.focus();
+  });
+
+  retry.addEventListener("click", () => {
+    updateResult();
+    confirm.focus();
   });
 
   fallback.hidden = true;

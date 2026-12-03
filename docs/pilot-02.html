@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Процесс разработки · ИИ в разработке 1С</title>
+  <title>Порядок разработки доработок 1С · ИИ в разработке 1С</title>
   <link rel="stylesheet" href="../site.css">
 </head>
 <body class="chapter">
@@ -15,8 +15,8 @@
   <main class="reader" id="main">
     <div class="chapter-context"><p>Организация работы</p></div>
     <article class="main-article">
-<p class="chapter-start"><a href="pilot.html" data-stage-link>К началу главы: Процесс разработки</a></p>
-<h1>Процесс разработки <span>· продолжение</span></h1>
+<p class="chapter-start"><a href="pilot.html" data-stage-link>К началу главы: Порядок разработки доработок 1С</a></p>
+<h1>Порядок разработки доработок 1С <span>· продолжение</span></h1>
 <details class="part-navigation"><summary>Содержание главы · часть 2 из 2</summary><nav aria-label="Части главы"><ol>
 <li><a href="pilot.html" data-stage-link>Работа по каждой задаче</a></li>
 <li><a href="pilot-02.html" data-stage-link aria-current="page">Учебный пример</a></li>
@@ -25,7 +25,7 @@
 <h2 id="учебный-пример">Учебный пример</h2>
 <p>Пример вымышленный и показывает, как оформить задачу. Для реальной разработки берите очередную задачу команды.</p>
 <p><strong>Запрос.</strong> В учебной конфигурации Заказ покупателя показать предупреждение перед проведением заказа без адреса доставки. Сохранение черновика без адреса не должно показывать предупреждение. Проверка не меняет движения документа и действующие права.</p>
-<div class="table-wrap"><table>
+<div class="table-wrap" role="region" aria-labelledby="учебный-пример" tabindex="0"><table>
 <thead>
 <tr>
 <th>ID</th>
@@ -42,7 +42,7 @@
 <tr>
 <td>R2 / T2</td>
 <td>Менеджер проводит заказ без адреса</td>
-<td>До проведения появляется предупреждение о пустом адресе. После подтверждения пользователя документ обрабатывается по прежним правилам. Новая проверка не меняет движения.</td>
+<td>Проверьте новый заказ без адреса дважды. После подтверждения он проводится со штатными движениями. После отмены он остается непроведенным, новые движения не появляются.</td>
 </tr>
 <tr>
 <td>R3 / T3</td>

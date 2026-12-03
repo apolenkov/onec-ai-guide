@@ -612,9 +612,9 @@ p {
   font: 500 0.78rem/1.4 var(--ui);
 }
 
-.site-footer > a:last-child {
+.site-footer > a {
   color: var(--lime);
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .footer-brand {
@@ -741,6 +741,7 @@ body.chapter article code {
 }
 
 body.chapter article :not(pre) > code {
+  overflow-wrap: anywhere;
   padding: 0.1em 0.28em;
   border-radius: 2px;
   background: #eaeee3;
@@ -771,6 +772,16 @@ body.chapter article table {
 
 body.chapter article .table-wrap table {
   min-width: 610px;
+}
+
+body.chapter article .benchmark-table table {
+  min-width: 0;
+}
+
+body.chapter article .benchmark-table th,
+body.chapter article .benchmark-table td {
+  padding: 9px 6px;
+  overflow-wrap: anywhere;
 }
 
 body.chapter article th,
