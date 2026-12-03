@@ -774,12 +774,12 @@ body.chapter article .table-wrap table {
   min-width: 610px;
 }
 
-body.chapter article .benchmark-table table {
+body.chapter article .compact-table table {
   min-width: 0;
 }
 
-body.chapter article .benchmark-table th,
-body.chapter article .benchmark-table td {
+body.chapter article .compact-table th,
+body.chapter article .compact-table td {
   padding: 9px 6px;
   overflow-wrap: anywhere;
 }
