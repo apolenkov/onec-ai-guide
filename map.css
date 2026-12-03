@@ -95,7 +95,6 @@ body.map-page {
   border-right: 1px solid var(--map-line);
   color: var(--map-ink);
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .guide-steps a:last-child {
@@ -159,11 +158,9 @@ body.map-page {
 
 @keyframes lesson-arrive {
   from {
-    opacity: 0.75;
     transform: translateY(3px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -245,6 +242,7 @@ body.map-page {
 
 .demo-field select:focus-visible,
 .demo-confirm:focus-visible,
+.demo-secondary:focus-visible,
 .step-actions a:focus-visible,
 .guide-steps a:focus-visible,
 .choice-card > summary:focus-visible,
@@ -369,12 +367,13 @@ body.map-page {
 
 .demo-result p {
   margin: 0;
-  color: var(--map-soft);
+  color: var(--map-ink);
   font-size: 0.92rem;
   line-height: 1.5;
 }
 
 .demo-confirm,
+.demo-secondary,
 .step-actions a {
   display: inline-flex;
   min-height: 43px;
@@ -389,6 +388,24 @@ body.map-page {
   text-decoration: none;
   cursor: pointer;
 }
+
+.demo-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.demo-secondary {
+  border-color: var(--map-green);
+  background: var(--map-white);
+  color: var(--map-deep);
+}
+
+.demo-secondary:hover {
+  background: #e3eadd;
+}
+
 
 .demo-confirm:hover,
 .step-actions a:hover {
@@ -711,6 +728,7 @@ body.map-page {
   }
 
   .demo-confirm,
+  .demo-secondary,
   .step-actions a {
     min-height: 46px;
   }
