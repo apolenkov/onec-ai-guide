@@ -67,7 +67,7 @@ test("a new edition date only in the HTML fails", async () => {
 test("a new price only in the HTML fails", async () => {
   const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", /(?<![\d;])2&nbsp;000&nbsp;₽/, "12&nbsp;000&nbsp;₽"));
   assert.ok(errors.some((error) => error.startsWith("docs/decision.pdf: text from the HTML is missing")), errors.join("\n"));
-  assert.ok(errors.some((error) => error.includes('no longer contains "2 000 ₽"')), errors.join("\n"));
+  assert.ok(errors.some((error) => error.includes('no longer contains "Базовый 2 000 ₽ 18 000 ₽"')), errors.join("\n"));
 });
 
 test("a sentence added only to the HTML of a printed edition fails", async () => {
