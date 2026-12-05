@@ -792,6 +792,10 @@ body.chapter article td {
   vertical-align: top;
 }
 
+body.chapter article .num {
+  text-align: right;
+}
+
 body.chapter article th {
   background: #eef0e6;
   font: 650 0.75rem/1.35 var(--ui);
