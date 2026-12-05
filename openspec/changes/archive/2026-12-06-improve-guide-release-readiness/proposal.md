@@ -19,4 +19,4 @@ The guide is being prepared for use by a 1C team. Its release instructions must 
 
 ## Impact
 
-Changes affect public HTML, CSS, the practice script, templates and current downloads. The published URLs and existing bookmarks stay valid. This is the implementation of the approved `TASK-1182` plan.
+Changes affect public HTML, CSS, the practice script, templates and current downloads. The published URLs and existing bookmarks stay valid.
