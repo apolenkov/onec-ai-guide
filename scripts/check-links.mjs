@@ -4,28 +4,35 @@
 // External links are not checked here; see CONTRIBUTING.md.
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.mjs";
 import { ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.mjs";
 
-const HTML_LINK = /\s(href|src|data-bookmark)\s*=\s*"([^"]*)"/g;
+const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
 const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
-const ID = /\s(?:id|name)\s*=\s*"([^"]+)"/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const BASE = "http://site.invalid/";
 
-const idCache = new Map();
-
-async function idsOf(file) {
-  if (!idCache.has(file)) {
-    const html = await readFile(path.join(ROOT, file), "utf8");
-    idCache.set(file, new Set(Array.from(html.matchAll(ID), (match) => decodeEntities(match[1]))));
+/** Fragments a browser scrolls to: any id, and name only on <a>. */
+export function fragmentTargets(html) {
+  const targets = new Set();
+  for (const element of elements(parseDocument(html))) {
+    const id = attribute(element, "id");
+    if (id) targets.add(id);
+    const name = element.tagName === "a" ? attribute(element, "name") : undefined;
+    if (name) targets.add(name);
   }
-  return idCache.get(file);
+  return targets;
 }
 
-async function existingFile(relativePath) {
-  const info = await stat(path.join(ROOT, relativePath)).catch(() => null);
-  if (info?.isDirectory()) return existingFile(path.posix.join(relativePath, "index.html"));
-  return info?.isFile() ? relativePath : null;
+function htmlLinks(tree) {
+  const links = [];
+  for (const element of elements(tree)) {
+    for (const name of LINK_ATTRIBUTES) {
+      const raw = attribute(element, name);
+      if (raw !== undefined) links.push({ raw, line: element.sourceCodeLocation.attrs[name].startLine });
+    }
+  }
+  return links;
 }
 
 // Blanks out Markdown code so examples are not read as links; newlines stay for line numbers.
@@ -33,59 +40,85 @@ function withoutMarkdownCode(text) {
   return text.replace(/```[\s\S]*?```|`[^`\n]+`/g, (code) => code.replace(/[^\n]/g, " "));
 }
 
-function linksIn(file, source) {
-  const text = file.endsWith(".md") ? withoutMarkdownCode(source) : source;
-  const pattern = file.endsWith(".md") ? MARKDOWN_LINK : HTML_LINK;
-  const links = Array.from(text.matchAll(pattern), (match) => ({
-    raw: decodeEntities(match.at(-1)),
+/** Links in an HTML or Markdown file, with line numbers. */
+export function linksIn(file, source) {
+  if (!file.endsWith(".md")) return htmlLinks(parseDocument(source));
+  const text = withoutMarkdownCode(source);
+  const links = Array.from(text.matchAll(MARKDOWN_LINK), (match) => ({
+    raw: decodeEntities(match[1]),
     line: lineOf(text, match.index),
   }));
-  // Markdown files may also embed HTML such as <img src>.
-  if (file.endsWith(".md")) {
-    for (const match of text.matchAll(HTML_LINK)) links.push({ raw: match[2], line: lineOf(text, match.index) });
-  }
-  return links;
+  return links.concat(htmlLinks(parseHtmlFragment(text)));
 }
 
-/** Returns an error message for a broken internal link, or null. */
-async function checkLink(file, raw) {
-  let reference = raw;
-  let base = new URL(file.split(path.sep).join("/"), BASE);
-  if (raw.startsWith(SITE_URL)) {
-    reference = raw.slice(SITE_URL.length);
-    base = new URL(BASE);
-  } else if (EXTERNAL.test(raw)) {
+function decode(part) {
+  try {
+    return decodeURIComponent(part);
+  } catch {
     return null;
-  } else if (raw.startsWith("/")) {
-    return "root-relative links leave the project site on GitHub Pages";
-  }
-
-  const url = new URL(reference, base);
-  const targetPath = decodeURIComponent(url.pathname).slice(1) || "index.html";
-  const target = await existingFile(targetPath);
-  if (!target) return `missing file ${targetPath}`;
-
-  const fragment = decodeURIComponent(url.hash.slice(1));
-  if (!fragment || !target.endsWith(".html")) return null;
-  return (await idsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
-}
-
-const files = await listFiles([".html", ".md"]);
-const errors = [];
-let checked = 0;
-for (const file of files) {
-  const text = await readFile(path.join(ROOT, file), "utf8");
-  for (const { raw, line } of linksIn(file, text)) {
-    if (!raw || raw === "#") continue;
-    checked += 1;
-    const error = await checkLink(file, raw);
-    if (error) errors.push(`${file}:${line} ${raw}\n  ${error}`);
   }
 }
 
-if (errors.length) {
-  console.error(errors.join("\n"));
-  console.error(`\n${errors.length} broken of ${checked} internal links in ${files.length} files.`);
-  process.exit(1);
+async function existingFile(root, relativePath) {
+  const info = await stat(path.join(root, relativePath)).catch(() => null);
+  if (info?.isDirectory()) return existingFile(root, path.posix.join(relativePath, "index.html"));
+  return info?.isFile() ? relativePath : null;
 }
-console.log(`All ${checked} internal links in ${files.length} files resolve.`);
+
+/** Checks every internal link in the HTML and Markdown files under root. */
+export async function checkLinks(root = ROOT) {
+  const targetCache = new Map();
+  async function targetsOf(file) {
+    if (!targetCache.has(file)) targetCache.set(file, fragmentTargets(await readFile(path.join(root, file), "utf8")));
+    return targetCache.get(file);
+  }
+
+  /** Returns an error message for a broken internal link, or null. */
+  async function checkLink(file, raw) {
+    let reference = raw;
+    let base = new URL(file.split(path.sep).join("/"), BASE);
+    if (raw.startsWith(SITE_URL)) {
+      reference = raw.slice(SITE_URL.length);
+      base = new URL(BASE);
+    } else if (EXTERNAL.test(raw)) {
+      return null;
+    } else if (raw.startsWith("/")) {
+      return "root-relative links leave the project site on GitHub Pages";
+    }
+
+    const url = new URL(reference, base);
+    const pathname = decode(url.pathname);
+    const fragment = decode(url.hash.slice(1));
+    if (pathname === null || fragment === null) return "malformed percent-encoding";
+
+    const targetPath = pathname.slice(1) || "index.html";
+    const target = await existingFile(root, targetPath);
+    if (!target) return `missing file ${targetPath}`;
+    if (!fragment || !target.endsWith(".html")) return null;
+    return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
+  }
+
+  const files = await listFiles([".html", ".md"], root);
+  const errors = [];
+  let checked = 0;
+  for (const file of files) {
+    const source = await readFile(path.join(root, file), "utf8");
+    for (const { raw, line } of linksIn(file, source)) {
+      if (!raw || raw === "#") continue;
+      checked += 1;
+      const error = await checkLink(file, raw);
+      if (error) errors.push(`${file}:${line} ${raw}\n  ${error}`);
+    }
+  }
+  return { errors, checked, files: files.length };
+}
+
+if (import.meta.main) {
+  const { errors, checked, files } = await checkLinks();
+  if (errors.length) {
+    console.error(errors.join("\n"));
+    console.error(`\n${errors.length} broken of ${checked} internal links in ${files} files.`);
+    process.exit(1);
+  }
+  console.log(`All ${checked} internal links in ${files} files resolve.`);
+}

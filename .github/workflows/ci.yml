@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   static:
-    name: Lint, links and downloads
+    name: Lint, unit tests, links and downloads
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,14 +30,17 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
-      - name: Install pdftotext
-        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils
+      - name: Install pdftotext and unzip
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils unzip
 
       - name: Install dependencies
         run: npm ci
 
       - name: Lint scripts and HTML
         run: npm run lint
+
+      - name: Test the checks
+        run: npm run test:unit
 
       - name: Check internal links and fragments
         run: npm run check:links

@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, test } from "node:test";
+import { checkLinks } from "../../scripts/check-links.mjs";
+import { SITE_URL } from "../../scripts/lib/site.mjs";
+
+const roots = [];
+after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
+
+async function siteWith(files) {
+  const root = await mkdtemp(path.join(tmpdir(), "check-links-"));
+  roots.push(root);
+  for (const [name, text] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(root, name)), { recursive: true });
+    await writeFile(path.join(root, name), text);
+  }
+  return root;
+}
+
+const page = (body) => `<!doctype html><html lang="ru"><head><title>t</title></head><body>\n${body}\n</body></html>`;
+const target = page('<h2 id="rules">Rules</h2><a name="old-anchor"></a><meta name="viewport"><input name="address">');
+
+async function errorsFor(link) {
+  const root = await siteWith({ "docs/target.html": target, "index.html": page(link) });
+  return (await checkLinks(root)).errors;
+}
+
+test("a link to an existing file and id passes", async () => {
+  assert.deepEqual(await errorsFor('<a href="docs/target.html#rules">ok</a>'), []);
+});
+
+test("an <a name> anchor is a valid fragment", async () => {
+  assert.deepEqual(await errorsFor('<a href="docs/target.html#old-anchor">ok</a>'), []);
+});
+
+for (const [name, fragment] of [["<meta name>", "viewport"], ["<input name>", "address"]]) {
+  test(`${name} is not a fragment target`, async () => {
+    const [error] = await errorsFor(`<a href="docs/target.html#${fragment}">x</a>`);
+    assert.match(error, new RegExp(`^index\\.html:2 .*\\n  missing fragment #${fragment} in docs/target\\.html$`));
+  });
+}
+
+test("a missing file is reported with its source line", async () => {
+  const [error] = await errorsFor('<a href="docs/gone.html">x</a>');
+  assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file docs\/gone\.html$/);
+});
+
+test("a link inside an HTML comment is ignored", async () => {
+  assert.deepEqual(await errorsFor('<!-- <a href="docs/gone.html">x</a> -->'), []);
+});
+
+test("malformed percent-encoding is reported, not thrown", async () => {
+  const [error] = await errorsFor('<a href="docs/%zz.html">x</a>');
+  assert.match(error, /malformed percent-encoding/);
+});
+
+test("a root-relative link is reported", async () => {
+  const [error] = await errorsFor('<a href="/docs/target.html">x</a>');
+  assert.match(error, /root-relative/);
+});
+
+test("a link to the published site is checked against local files", async () => {
+  assert.deepEqual(await errorsFor(`<a href="${SITE_URL}docs/target.html#rules">ok</a>`), []);
+  const [error] = await errorsFor(`<a href="${SITE_URL}docs/gone.html">x</a>`);
+  assert.match(error, /missing file docs\/gone\.html/);
+});
+
+test("external links are not checked", async () => {
+  assert.deepEqual(await errorsFor('<a href="https://example.com/gone">x</a>'), []);
+});
+
+test("Markdown links are checked, code examples are not", async () => {
+  const readme = ["# Readme", "[ok](docs/target.html#rules)", "`[example](docs/gone.html)`", "[broken](docs/gone.html)", '<img src="docs/gone.png" alt="">'].join("\n");
+  const root = await siteWith({ "docs/target.html": target, "README.md": readme });
+  const { errors } = await checkLinks(root);
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /^README\.md:4 docs\/gone\.html/);
+  assert.match(errors[1], /^README\.md:5 docs\/gone\.png/);
+});

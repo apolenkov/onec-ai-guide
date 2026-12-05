@@ -6,12 +6,12 @@ export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide/";
 
 const SKIPPED_DIRS = new Set([".git", "node_modules", "test-results", "playwright-report", "openspec"]);
 
-/** Repository-relative paths of files with the given extensions, sorted. */
-export async function listFiles(extensions) {
-  const entries = await readdir(ROOT, { recursive: true, withFileTypes: true });
+/** Paths relative to root of files with the given extensions, sorted. */
+export async function listFiles(extensions, root = ROOT) {
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
   return entries
     .filter((entry) => entry.isFile() && extensions.includes(path.extname(entry.name)))
-    .map((entry) => path.relative(ROOT, path.join(entry.parentPath, entry.name)))
+    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)))
     .filter((file) => !file.split(path.sep).some((part) => SKIPPED_DIRS.has(part)))
     .sort();
 }
