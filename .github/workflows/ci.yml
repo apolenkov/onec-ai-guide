@@ -97,7 +97,9 @@ jobs:
           java -jar "$RUNNER_TEMP/bsl-language-server.jar" analyze --silent \
             --srcDir examples/order-address --outputDir "$report" --reporter json
           jq -r '.fileinfos[] | .path as $file | .diagnostics[] | "\($file):\(.range.start.line + 1) [\(.code)] \(.message)"' "$report/bsl-json.json"
-          jq -e '[.fileinfos[].diagnostics[]] | length == 0' "$report/bsl-json.json" > /dev/null
+          # Fails on any diagnostic, and when the report misses one of the 1C files.
+          files=$(find examples/order-address -name '*.bsl' -o -name '*.os' | wc -l)
+          jq -e --argjson files "$files" '(.fileinfos | length) == $files and ([.fileinfos[].diagnostics[]] | length) == 0' "$report/bsl-json.json" > /dev/null
 
   browser:
     name: Browser scenarios
