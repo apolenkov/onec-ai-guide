@@ -4,7 +4,7 @@
   "description": "Static guide «ИИ в разработке 1С» and its publication checks",
   "license": "CC-BY-4.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "scripts": {
     "serve": "node scripts/serve.mjs",
