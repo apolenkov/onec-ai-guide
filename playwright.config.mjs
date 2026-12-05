@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4173;
+// A dedicated port: reusing whatever already listens on a common preview port would test another site.
+const PORT = 8731;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -17,6 +18,6 @@ export default defineConfig({
     command: "node scripts/serve.mjs",
     url: `http://127.0.0.1:${PORT}/`,
     env: { PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
