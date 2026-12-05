@@ -35,6 +35,7 @@ a:focus-visible { outline: 3px solid #8c6200; outline-offset: 4px; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: clamp(.83rem, 1.45vw, 1.08rem); line-height: 1.35; }
 th, td { padding: .68em .58em; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto; }
 th:first-child { width: 19%; }
+.table-wrap:focus-visible { outline: 3px solid #8c6200; outline-offset: 3px; }
 thead { background: var(--ground); color: var(--forest); }
 @media (max-width: 620px) {
   .deck-header, .deck { width: calc(100% - 28px); }
@@ -43,6 +44,10 @@ thead { background: var(--ground); color: var(--forest); }
   .opening { min-height: 520px; }
   th, td { padding-inline: 4px; }
   th:first-child { width: 22%; }
+  /* Four columns do not fit a phone: the table scrolls instead of breaking words. */
+  .table-wrap { overflow-x: auto; overscroll-behavior-inline: contain; }
+  .table-wrap table { min-width: 34rem; }
+  .table-wrap :is(th, td) { hyphens: manual; }
 }
 @page { size: 13.333in 7.5in; margin: 0; }
 @media print {
