@@ -1,0 +1,44 @@
+# Contributing
+
+## Edit and preview
+
+The pages are hand-maintained HTML, CSS and small browser scripts. There is no build step: GitHub Pages serves the repository root of `main`.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run serve   # http://127.0.0.1:4173/
+```
+
+- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link; `legacy.js` opens the new page directly.
+- **Long chapters are split into parts.** `docs/tools.html`, `tools-02.html` and `tools-03.html` are one chapter. Links between parts carry `data-stage-link`, so `chapter-return.js` keeps the reader's way back to the map stage or landing-page section they came from.
+- **Scrollable tables** use `<div class="table-wrap" role="region" aria-labelledby="…" tabindex="0">` so keyboard users can scroll them.
+
+## Downloads
+
+PDF files are printed from the HTML in headless Chrome. DOCX and PPTX files are generated separately. This repository keeps the published files and checks that they agree with the HTML on dated facts: prices, limits and dates.
+
+When such a fact changes, update the HTML, every affected download and `scripts/download-facts.json` in the same pull request. `npm run check:downloads` fails if any of them disagree or if a download is not listed.
+
+## Checks
+
+| Command | What it proves |
+|---|---|
+| `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
+| `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves |
+| `npm run check:downloads` | PDF, DOCX and PPTX share the listed facts with their HTML |
+| `npm run test:e2e` | The order example, its no-JS fallback, return routes, legacy fragments, 320 px layout and table access work in Chromium |
+| `npm run check` | All of the above, as in CI |
+
+External links are not part of CI: many sources are Russian sites that may block or slow down CI runners. Check them before a release with [lychee](https://github.com/lycheeverse/lychee):
+
+```sh
+lychee --no-progress './**/*.html' README.md
+```
+
+## Pull requests
+
+- Describe new requirements as an OpenSpec change in `openspec/changes/` first and archive it after the merge.
+- Use Conventional Commits.
+- A pull request merges after CI passes and a review by someone other than the author; review rules are in [REVIEW.md](REVIEW.md).
+- Use synthetic data only. See [SECURITY.md](SECURITY.md).

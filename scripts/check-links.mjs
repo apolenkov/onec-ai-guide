@@ -28,7 +28,13 @@ async function existingFile(relativePath) {
   return info?.isFile() ? relativePath : null;
 }
 
-function linksIn(file, text) {
+// Blanks out Markdown code so examples are not read as links; newlines stay for line numbers.
+function withoutMarkdownCode(text) {
+  return text.replace(/```[\s\S]*?```|`[^`\n]+`/g, (code) => code.replace(/[^\n]/g, " "));
+}
+
+function linksIn(file, source) {
+  const text = file.endsWith(".md") ? withoutMarkdownCode(source) : source;
   const pattern = file.endsWith(".md") ? MARKDOWN_LINK : HTML_LINK;
   const links = Array.from(text.matchAll(pattern), (match) => ({
     raw: decodeEntities(match.at(-1)),

@@ -12,5 +12,5 @@
 
 ## 3. Review the candidate
 
-- [x] 3.1 Review the same diff with Astra and Claude and submit the scoped public diff to DeepSeek.
+- [x] 3.1 Review the same diff twice in independent contexts and check the public diff for private data.
 - [x] 3.2 Resolve material findings and open one PR describing the checks and the review conclusions.

@@ -14,7 +14,7 @@ The guide teaches teams to block a release when a required check fails, but its 
 ## Out of scope
 
 - Rebuilding PDF, DOCX and PPTX from a new source format. The downloads stay committed artifacts; the checks only compare their key facts with the HTML.
-- Blocking pull requests on external links. They are checked on demand.
+- Blocking pull requests on external links. They are checked on demand with `lychee`.
 - Visual redesign.
 
 ## Capabilities

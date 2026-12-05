@@ -1,11 +1,68 @@
 # ИИ в разработке 1С
 
-[Процесс, инструменты, организация](https://apolenkov.github.io/onec-ai-guide/)
+[![CI](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml)
+
+Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
+
+**Сайт:** [https://apolenkov.github.io/onec-ai-guide/](https://apolenkov.github.io/onec-ai-guide/)
+
+## Пример: заказ без адреса доставки
+
+**Запрос.** Менеджер просит предупреждать о пустом адресе доставки при проведении заказа.
+
+**Решение.** Заказчик выбирает правило: предупредить менеджера, но не запрещать проведение. Аналитик записывает, что заказ без адреса проводится после подтверждения.
+
+**Ожидаемый результат.**
+
+| Адрес | Действие менеджера | Что делает 1С |
+|---|---|---|
+| Заполнен | Провести | Проводит заказ без предупреждения |
+| Пустой | Провести | Предупреждает и ждет ответа |
+| Пустой | Провести, затем подтвердить | Проводит заказ |
+| Пустой | Провести, затем отменить | Заказ остается непроведенным, новых движений нет |
+| Любой | Записать черновик | Сохраняет черновик без предупреждения |
+
+Если ИИ предложит запретить проведение без адреса, вторая строка снизу это покажет: после подтверждения заказ останется непроведенным. Тест `tests/e2e/order-example.spec.mjs` проверяет каждую строку таблицы на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience).
 
 ![Карта разработки 1С с ИИ и пример проверки заказа без адреса](docs/media/demo.gif)
 
-[Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide/journey.html)
+## С чего начать
 
-[Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide/docs/team-patterns.html)
+- [Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide/journey.html): семь этапов от требований до сопровождения.
+- [Как выбрать подход](https://apolenkov.github.io/onec-ai-guide/docs/decision.html): какие сведения собрать и как сравнить варианты.
+- [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide/docs/team-patterns.html): хранилище или Git, ревью, проверки.
+- [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide/docs/evidence.html): опубликованные замеры и чем они ограничены.
 
-Текст распространяется по лицензии CC BY 4.0 (файл LICENSE).
+## In English
+
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, internal link and anchor checks, a comparison of dated facts between the HTML and the PDF, DOCX and PPTX downloads, and Playwright scenarios for the interactive order example and navigation.
+
+## Проверить локально
+
+Нужны Node.js 26, а для сверки скачиваемых файлов еще `pdftotext` (poppler) и `unzip`.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run serve   # сайт на http://127.0.0.1:4173/
+npm run check   # линтер, ссылки, скачиваемые файлы, сценарии в браузере
+```
+
+## Устройство репозитория
+
+```text
+index.html, journey.html, practice.html   главная, карта этапов, практика
+docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — следующие части той же главы
+docs/*.pdf, docs/*.docx, training/          скачиваемые версии и презентация
+templates/                                  карточка задачи и журнал измерений с синтетической строкой
+*.js, *.css                                 сценарии и стили страниц без зависимостей и сборки
+scripts/                                    локальный сервер, проверка ссылок и скачиваемых файлов
+tests/e2e/                                  сценарии Playwright
+openspec/                                   требования к изданию и принятые изменения
+```
+
+Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md).
+
+## Лицензия
+
+Текст распространяется по лицензии CC BY 4.0 ([LICENSE](LICENSE)).
