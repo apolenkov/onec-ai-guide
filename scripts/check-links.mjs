@@ -59,9 +59,13 @@ function decode(part) {
   }
 }
 
-async function existingFile(root, relativePath) {
+// A directory opens its index.html on the site; on GitHub, a Markdown link to it shows its README.md.
+async function existingFile(root, relativePath, fromMarkdown) {
   const info = await stat(path.join(root, relativePath)).catch(() => null);
-  if (info?.isDirectory()) return existingFile(root, path.posix.join(relativePath, "index.html"));
+  if (info?.isDirectory()) {
+    const index = await existingFile(root, path.posix.join(relativePath, "index.html"));
+    return index ?? (fromMarkdown ? existingFile(root, path.posix.join(relativePath, "README.md")) : null);
+  }
   return info?.isFile() ? relativePath : null;
 }
 
@@ -92,7 +96,7 @@ export async function checkLinks(root = ROOT) {
     if (pathname === null || fragment === null) return "malformed percent-encoding";
 
     const targetPath = pathname.slice(1) || "index.html";
-    const target = await existingFile(root, targetPath);
+    const target = await existingFile(root, targetPath, file.endsWith(".md"));
     if (!target) return `missing file ${targetPath}`;
     if (!fragment || !target.endsWith(".html")) return null;
     return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;

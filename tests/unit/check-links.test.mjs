@@ -71,6 +71,16 @@ test("external links are not checked", async () => {
   assert.deepEqual(await errorsFor('<a href="https://example.com/gone">x</a>'), []);
 });
 
+test("a Markdown link to a directory opens its README.md, an HTML link does not", async () => {
+  const root = await siteWith({
+    "examples/rule/README.md": "# Rule",
+    "README.md": "[rule](examples/rule/)",
+    "index.html": page('<a href="examples/rule/">x</a>'),
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, ["index.html:2 examples/rule/\n  missing file examples/rule/"]);
+});
+
 test("Markdown links are checked, code examples are not", async () => {
   const readme = ["# Readme", "[ok](docs/target.html#rules)", "`[example](docs/gone.html)`", "[broken](docs/gone.html)", '<img src="docs/gone.png" alt="">'].join("\n");
   const root = await siteWith({ "docs/target.html": target, "README.md": readme });
