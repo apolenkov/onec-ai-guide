@@ -1,0 +1,24 @@
+{
+  "name": "onec-ai-guide",
+  "private": true,
+  "description": "Static guide «ИИ в разработке 1С» and its publication checks",
+  "license": "CC-BY-4.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "lint": "eslint . && html-validate .",
+    "check:links": "node scripts/check-links.mjs",
+    "check:downloads": "node scripts/check-downloads.mjs",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run check:links && npm run check:downloads && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "html-validate": "11.25.0"
+  }
+}
