@@ -66,3 +66,42 @@ test("the practice page shows one step at a time", async ({ page }) => {
   await expect(page.locator("section#workflow")).toBeVisible();
   await expect(page.locator("section#choice")).toBeHidden();
 });
+
+test("the map opens one stage at a time and the address follows it", async ({ page }) => {
+  await page.goto("journey.html#design");
+  const stageCount = await page.locator("details.stage").count();
+  await expect(page.locator("details.stage[open]")).toHaveCount(1);
+  await expect(page.locator("details.stage#design")).toHaveAttribute("open", "");
+  await expect(page.locator(".stage-nav a[aria-current='step']")).toHaveAttribute("href", "#design");
+  await expect(page.locator("#reading-position")).toContainText(`Этап 2 из ${stageCount}`);
+
+  await page.locator("details.stage#code > summary").click();
+  await expect(page).toHaveURL(/#code$/);
+  await expect(page.locator("details.stage[open]")).toHaveCount(1);
+  await expect(page.locator("details.stage#code")).toHaveAttribute("open", "");
+
+  await page.locator("details.stage#code > summary").click();
+  await expect(page).toHaveURL(/#stages$/);
+  await expect(page.locator("details.stage[open]")).toHaveCount(0);
+  await expect(page.locator(".reader-locator")).toBeHidden();
+});
+
+test("unknown return parameters leave chapter links unchanged", async ({ page }) => {
+  const dialogs = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    return dialog.dismiss();
+  });
+  const links = "[data-return-link], [data-stage-link]";
+  const hrefs = () => page.locator(links).evaluateAll((elements) => elements.map((element) => element.getAttribute("href")));
+
+  await page.goto("docs/tools.html");
+  const plain = await hrefs();
+  const stage = encodeURIComponent("<img src=x onerror=alert(1)>");
+  const from = encodeURIComponent("javascript:alert(1)");
+  await page.goto(`docs/tools.html?stage=${stage}&from=${from}`);
+
+  expect(await hrefs()).toEqual(plain);
+  await expect(page.locator("img[src='x']")).toHaveCount(0);
+  expect(dialogs).toEqual([]);
+});
