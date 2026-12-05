@@ -22,7 +22,10 @@
 | Пустой | Провести, затем отменить | Заказ остается непроведенным, новых движений нет |
 | Любой | Записать черновик | Сохраняет черновик без предупреждения |
 
-Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Для настоящей конфигурации таблица служит критериями приемки теста 1С. Тест `tests/e2e/order-example.spec.mjs` проверяет, что учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience) ведет себя по каждой строке таблицы.
+Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Таблицу проверяют два теста:
+
+- правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет его тест в OneScript и проверяет код в BSL Language Server;
+- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): тест `tests/e2e/order-example.spec.mjs` в Playwright.
 
 ![Карта разработки 1С с ИИ и пример проверки заказа без адреса](docs/media/demo.gif)
 
@@ -35,7 +38,7 @@
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, internal link and anchor checks, a comparison of dated facts between the HTML and the PDF, DOCX and PPTX downloads, and Playwright scenarios for the interactive order example and navigation.
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server.
 
 ## Проверить локально
 
@@ -56,8 +59,9 @@ docs/<глава>.html, <глава>-02.html         главы; -02 и -03 — 
 docs/*.pdf, docs/*.docx, training/          скачиваемые версии и презентация
 templates/                                  карточка задачи и журнал измерений с синтетической строкой
 *.js, *.css                                 сценарии и стили страниц без зависимостей и сборки
+examples/order-address/                     правило заказа на языке 1С и его тест
 scripts/                                    локальный сервер, проверка ссылок и скачиваемых файлов
-tests/e2e/                                  сценарии Playwright
+tests/unit/, tests/e2e/                     тесты проверок и сценарии Playwright
 openspec/                                   требования к изданию и принятые изменения
 ```
 

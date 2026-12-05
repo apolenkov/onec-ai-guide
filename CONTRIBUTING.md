@@ -33,6 +33,7 @@ When the text changes, reprint the PDF. When a listed fact changes, update the H
 | `npm run check:downloads` | Each PDF contains the text of its HTML; DOCX and PPTX contain the listed facts |
 | `npm run test:e2e` | The order example, its no-JS fallback, the stage map, return routes, legacy fragments, 320 px layout and table access work in Chromium |
 | `npm run check` | All of the above, as in CI |
+| `oscript examples/order-address/test.os` | The 1C version of the order rule answers every row of the README table; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/` |
 
 External links are not part of CI: many sources are Russian sites that may block or slow down CI runners. Check them before a release with [lychee](https://github.com/lycheeverse/lychee):
 
