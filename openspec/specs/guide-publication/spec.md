@@ -25,11 +25,11 @@ The published guide SHALL distinguish 1C:EDT access, paid API access, actual mea
 - **THEN** each occurrence distinguishes recorded time from expert estimates, identifies the integrator's project estimate as such, and identifies the EDT and API results as separate runs.
 
 ### Requirement: Actionable practice and measurement
-The guide SHALL link to the exact acceptance checks for the teaching example and distinguish confirmation from cancellation of a new order. Metrics SHALL define a consistent selection of tasks and distinguish an unresolved failed release from recovery.
+The guide SHALL link to the exact acceptance checks for the warning-only teaching example. It SHALL state that an empty address triggers an informational warning and does not require an additional user answer or override other validation. The baseline platform cases SHALL use a previously saved, unposted order and distinguish expected results from executed checks. Metrics SHALL define a consistent selection of tasks and distinguish an unresolved failed release from recovery.
 
 #### Scenario: A developer follows the reference for the empty address
 - **WHEN** they open the full test card or try the example
-- **THEN** T2 and the two choices can be found and the expected order state is explicit.
+- **THEN** T2 requires a warning and posting without an additional answer, the expected saved state is explicit, and platform execution is not inferred from the browser or OneScript model.
 
 #### Scenario: Some released tasks are still under observation
 - **WHEN** the team calculates the 14-day task defect rate
