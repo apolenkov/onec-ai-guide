@@ -42,7 +42,7 @@
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The author chooses topics and sources, writes requirements in OpenSpec and approves the plan. AI agents (Claude Code and Codex) draft changes, checks and tests; under REVIEW.md, a separate reviewer in a fresh session, not the author, reviews each change. Since PR #17, CI runs on every pull request and agent commits carry a `Co-Authored-By` trailer.
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. Every change reaches `main` through a pull request that the maintainer merges. CI runs on each pull request, and review follows [REVIEW.md](REVIEW.md). See "Как сделан проект".
 
 ## Проверить локально
 
@@ -75,7 +75,17 @@ openspec/                                   требования к издани
 
 ## Как сделан проект
 
-Автор ведет издание: выбирает темы и источники, записывает требования в OpenSpec (каталог `openspec/`) и принимает план. Черновики правок, проверки и тесты готовят ИИ-агенты Claude Code и Codex. По правилам [REVIEW.md](REVIEW.md) правку проверяет не автор, а отдельный ревьюер в новом сеансе. С PR #17 каждый pull request проверяет CI, а коммиты агентов помечены строкой `Co-Authored-By`.
+С первого дня, 2026-11-27, в `main` попадает только то, что прошло через pull request, кроме начального коммита. На коммите `07e3d8b` (2026-12-06) слито 19 PR, и каждый из них слил аккаунт автора. Новые требования сначала описывают как OpenSpec change в `openspec/changes/` и архивируют в PR, который их закрывает ([CONTRIBUTING.md](CONTRIBUTING.md)); в `openspec/specs/` сейчас три спецификации.
+
+Тексты, проверки и тесты готовят в том числе ИИ-агенты. На том же коммите три из 38 коммитов в `main` несут трейлер `Co-Authored-By: Claude`, а сообщение слитого PR #17 содержит 32 такие строки. До PR #17 трейлер есть только у одного коммита (`2a7e5a4`, 2026-11-28), поэтому по истории git нельзя сказать, как написаны более ранние тексты.
+
+С PR #17 (`bbea092`, 2026-12-06) CI запускается на каждом pull request. Он проверяет скрипты и HTML, ссылки и якоря, сверяет PDF, DOCX и PPTX с HTML, проверяет правило заказа на 1С и прогоняет сценарии в браузере.
+
+[REVIEW.md](REVIEW.md) (PR #13, 2026-12-02) просит ревью в свежем контексте, отдельного от автора. Правку, которую написала модель, до слияния проверяет модель другого семейства. Замечания пишет ревьюер, исправляет автор, кругов не больше трех.
+
+Границы проверок: OneScript и BSL Language Server проверяют функцию решения и код 1С, но не запускают форму документа и не доказывают проведение заказа на платформе 1С.
+
+Подробнее по-русски: [как я работаю с открытым кодом вместе с кодирующими агентами](https://apolenkov.github.io/open-source/).
 
 ## Лицензия
 
