@@ -1,0 +1,30 @@
+name: External links
+
+# Sources change without notice, so external links are checked weekly and on demand. The run is a
+# report, not a merge gate: some Russian sites block or slow down CI runners. It also runs on a pull
+# request that changes this workflow.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/links.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    name: External links
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check external links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress --max-retries 3 --timeout 30 './**/*.html' README.md
