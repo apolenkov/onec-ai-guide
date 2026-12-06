@@ -1,0 +1,50 @@
+# Contributing
+
+## Edit and preview
+
+The pages are hand-maintained HTML, CSS and small browser scripts. There is no build step: GitHub Pages serves the repository root of `main`.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run serve   # http://127.0.0.1:4173/
+```
+
+- **Keep URLs and ids stable.** Readers bookmark chapters and fragments. When a fragment moves to another page, keep the old id on a hidden `<span id="old" data-bookmark="page.html#new">` inside the link to the new place. Without JavaScript the old address still scrolls to that link; `legacy.js` opens the new page directly.
+- **Long chapters are split into parts.** `docs/tools.html`, `tools-02.html` and `tools-03.html` are one chapter. Links between parts carry `data-stage-link`, so `chapter-return.js` keeps the reader's way back to the map stage or landing-page section they came from.
+- **Scrollable tables** use `<div class="table-wrap" role="region" aria-labelledby="…" tabindex="0">` so keyboard users can scroll them.
+
+## Downloads
+
+The briefing PDF is printed from `training/briefing.html` by `npm run print:pdf` (Playwright, the page's own print styles). The two guide PDFs in `docs/`, the DOCX and the PPTX use a separate document layout that is produced outside this repository. The repository keeps the published files and checks them against the HTML:
+
+- every paragraph, list item, table cell and subheading of the HTML must appear in its PDF, and every line of the PDF must appear in the printed part of the HTML, without chapter navigation. The check compares text, not position: it misses a change of order, and a deleted block whose text also appears elsewhere on the page, such as a repeated table header. After a reprint, compare the PDF with the page;
+- each DOCX and PPTX must contain the dated facts listed in `scripts/download-facts.json`: prices, limits and dates.
+
+When the text changes, reprint the PDF: `npm run print:pdf` for the briefing, the outside layout for the guide PDFs. When a listed fact changes, update the HTML, every affected download and `scripts/download-facts.json` in the same pull request. `npm run check:downloads` fails if any of them disagree or if a download is not listed.
+
+## Checks
+
+| Command | What it proves |
+|---|---|
+| `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
+| `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json` (`node:test`) |
+| `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves |
+| `npm run check:downloads` | Every text block of the HTML is in its PDF, and every PDF line is in the HTML; DOCX and PPTX contain the listed facts |
+| `npm run test:e2e` | The order example, its no-JS fallback, the stage map, return routes, legacy fragments, 320 px layout and table access work in Chromium |
+| `npm run check` | All of the above, as in CI |
+| `npm run print:pdf` | Reprints `training/briefing.pdf` from its HTML; not a check |
+| `oscript examples/order-address/test.os` | The 1C version of the order rule answers every row of `cases.json` except cancellation, which the form handles; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/` |
+
+External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A weekly run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+
+```sh
+lychee --no-progress './**/*.html' README.md
+```
+
+## Pull requests
+
+- Describe new requirements as an OpenSpec change in `openspec/changes/` first. Archive the change in the pull request that completes it.
+- Use Conventional Commits.
+- The maintainer merges a pull request after CI passes and the diff is reviewed under the rules in [REVIEW.md](REVIEW.md).
+- Use synthetic data only. See [SECURITY.md](SECURITY.md).

@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Lint, unit tests, links and downloads
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install pdftotext and unzip
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends poppler-utils unzip
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint scripts and HTML
+        run: npm run lint
+
+      - name: Test the checks
+        run: npm run test:unit
+
+      - name: Check internal links and fragments
+        run: npm run check:links
+
+      - name: Compare downloads with the HTML
+        run: npm run check:downloads
+
+  onec:
+    name: 1C order rule
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ONESCRIPT_VERSION: 2.2.0
+      ONESCRIPT_SHA256: 3b3b0a96e141d6758b74cbf492d5e5c11823bfd92318caff1aaa19bd500f1df7
+      BSLLS_VERSION: 1.0.7
+      BSLLS_SHA256: 9f62765edd344d66456da24c906eaf623a03c56e90e5aafee466200100909f64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java for BSL Language Server
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install OneScript
+        run: |
+          archive="$RUNNER_TEMP/onescript.zip"
+          curl --fail --location --silent --show-error --output "$archive" \
+            "https://github.com/EvilBeaver/OneScript/releases/download/v$ONESCRIPT_VERSION/OneScript-$ONESCRIPT_VERSION-linux-x64.zip"
+          echo "$ONESCRIPT_SHA256  $archive" | sha256sum --check
+          # Exit code 1 means warnings only, such as a file name in another encoding.
+          unzip -q "$archive" -d "$RUNNER_TEMP/onescript" || [ $? -eq 1 ]
+          chmod +x "$RUNNER_TEMP/onescript/bin/oscript"
+          echo "$RUNNER_TEMP/onescript/bin" >> "$GITHUB_PATH"
+
+      - name: Test the rule against the README table
+        run: oscript examples/order-address/test.os
+
+      - name: Install BSL Language Server
+        run: |
+          jar="$RUNNER_TEMP/bsl-language-server.jar"
+          curl --fail --location --silent --show-error --output "$jar" \
+            "https://github.com/1c-syntax/bsl-language-server/releases/download/v$BSLLS_VERSION/bsl-language-server-$BSLLS_VERSION-exec.jar"
+          echo "$BSLLS_SHA256  $jar" | sha256sum --check
+
+      - name: Check the 1C code with BSL Language Server
+        run: |
+          report="$RUNNER_TEMP/bsl"
+          mkdir -p "$report"
+          java -jar "$RUNNER_TEMP/bsl-language-server.jar" analyze --silent \
+            --srcDir examples/order-address --outputDir "$report" --reporter json
+          jq -r '.fileinfos[] | .path as $file | .diagnostics[] | "\($file):\(.range.start.line + 1) [\(.code)] \(.message)"' "$report/bsl-json.json"
+          # Fails on any diagnostic, and when the report misses one of the 1C files.
+          files=$(find examples/order-address -name '*.bsl' -o -name '*.os' | wc -l)
+          jq -e --argjson files "$files" '(.fileinfos | length) == $files and ([.fileinfos[].diagnostics[]] | length) == 0' "$report/bsl-json.json" > /dev/null
+
+  browser:
+    name: Browser scenarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser scenarios
+        run: npm run test:e2e
+
+      - name: Upload traces of failed scenarios
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

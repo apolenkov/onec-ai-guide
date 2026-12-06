@@ -16,4 +16,4 @@ For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `fi
 
 ## Project checks
 
-Open the repository root in a local HTTP preview. Open the changed page and follow its navigation to the next chapter and back. Check modified JavaScript with `node --check <file.js>`.
+Run `npm run check`; it runs every CI check except the 1C job. When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` and follow its navigation to the next chapter and back. When a dated fact changes, check that the HTML, the downloads and `scripts/download-facts.json` change together.
