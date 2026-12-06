@@ -20,6 +20,7 @@ const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "head
 const BLOCKS = new Set(["p", "li", "td", "th", "dt", "dd", "h2", "h3", "h4", "h5", "h6", "figcaption", "blockquote"]);
 const MISSING_SHOWN = 5;
 // Numbers of ordered lists come from CSS counters, so the PDF has them and the HTML text does not.
+// A number is dropped only from a line that starts an item of an ordered list.
 const LIST_NUMBER = /^\d{1,2}\.\s+/;
 
 /** True when the fact occurs as a whole, not as part of a longer number or word. */
@@ -33,23 +34,42 @@ export function squash(text) {
   return normalizeText(text).toLowerCase().replace(/[\s\u00ad\-\u2010\u2011]/g, "");
 }
 
-/** Paragraphs, list items, table cells and subheadings of the main content, with line numbers. */
-export function contentBlocks(html) {
+/**
+ * Walks the printed part of a page: the main content without chapter navigation, hidden and
+ * script elements. Calls visitElement(element, parent) for each element; returns the text.
+ */
+function walkPrinted(html, visitElement) {
   const tree = parseDocument(html);
   const main = [...elements(tree)].find((element) => element.tagName === "main") ?? tree;
-  const blocks = [];
+  const text = [];
   (function visit(node) {
     for (const child of node.childNodes ?? []) {
+      if (child.nodeName === "#text") text.push(child.value);
       if (!child.tagName || SKIPPED.has(child.tagName) || attribute(child, "hidden") !== undefined) continue;
       const classes = (attribute(child, "class") ?? "").split(/\s+/);
       if (classes.some((name) => NAVIGATION.has(name))) continue;
-      if (BLOCKS.has(child.tagName)) {
-        const text = normalizeText(nodeText(child));
-        if (text.length >= 3) blocks.push({ text, line: child.sourceCodeLocation.startLine });
-      }
+      visitElement(child, node);
       visit(child);
     }
   })(main);
+  return text.join(" ");
+}
+
+/** All printed text of a page, h1 included, in page order. */
+export const printedText = (html) => walkPrinted(html, () => {});
+
+/**
+ * Paragraphs, list items, table cells and subheadings of the main content, with line numbers.
+ * orderedItem marks items of an ordered list.
+ */
+export function contentBlocks(html) {
+  const blocks = [];
+  walkPrinted(html, (element, parent) => {
+    if (!BLOCKS.has(element.tagName)) return;
+    const text = normalizeText(nodeText(element));
+    const orderedItem = element.tagName === "li" && parent.tagName === "ol";
+    if (text.length >= 3) blocks.push({ text, line: element.sourceCodeLocation.startLine, orderedItem });
+  });
   return blocks;
 }
 
@@ -102,7 +122,9 @@ export async function checkDownloads(root = ROOT) {
       }
       if (!download.endsWith(".pdf")) continue;
       const printed = squash(text);
-      const html = squash(htmlText);
+      // What the PDF may contain: the printed text of every part, without chapter navigation.
+      const html = squash(pages.map(({ source }) => printedText(source)).join(" "));
+      const orderedItems = pages.flatMap(({ source }) => contentBlocks(source)).filter((block) => block.orderedItem).map((block) => squash(block.text));
       const differences = [];
       for (const { file, source } of pages) {
         for (const block of contentBlocks(source)) {
@@ -111,7 +133,9 @@ export async function checkDownloads(root = ROOT) {
         }
       }
       for (const line of pdfText(download).split(/[\n\f]/)) {
-        const printedLine = squash(line.trim().replace(LIST_NUMBER, ""));
+        let printedLine = squash(line);
+        const unnumbered = squash(line.trim().replace(LIST_NUMBER, ""));
+        if (unnumbered !== printedLine && orderedItems.some((item) => item.startsWith(unnumbered))) printedLine = unnumbered;
         if (!printedLine) continue;
         textChecks += 1;
         if (!html.includes(printedLine)) differences.push(`not in the HTML: "${normalizeText(line).slice(0, 90)}"`);

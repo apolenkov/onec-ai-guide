@@ -18,7 +18,7 @@ npm run serve   # http://127.0.0.1:4173/
 
 The briefing PDF is printed from `training/briefing.html` by `npm run print:pdf` (Playwright, the page's own print styles). The two guide PDFs in `docs/`, the DOCX and the PPTX use a separate document layout that is produced outside this repository. The repository keeps the published files and checks them against the HTML:
 
-- every paragraph, list item, table cell and subheading of the HTML must appear in its PDF, and every line of the PDF must appear in the HTML;
+- every paragraph, list item, table cell and subheading of the HTML must appear in its PDF, and every line of the PDF must appear in the printed part of the HTML, without chapter navigation. The check does not see order: after a reprint, compare the order of sections with the page;
 - each DOCX and PPTX must contain the dated facts listed in `scripts/download-facts.json`: prices, limits and dates.
 
 When the text changes, reprint the PDF: `npm run print:pdf` for the briefing, the outside layout for the guide PDFs. When a listed fact changes, update the HTML, every affected download and `scripts/download-facts.json` in the same pull request. `npm run check:downloads` fails if any of them disagree or if a download is not listed.
@@ -30,7 +30,7 @@ When the text changes, reprint the PDF: `npm run print:pdf` for the briefing, th
 | `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
 | `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text (`node:test`) |
 | `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves |
-| `npm run check:downloads` | Each PDF and its HTML hold the same text; DOCX and PPTX contain the listed facts |
+| `npm run check:downloads` | Each PDF contains every text block of its HTML and nothing else; DOCX and PPTX contain the listed facts |
 | `npm run test:e2e` | The order example, its no-JS fallback, the stage map, return routes, legacy fragments, 320 px layout and table access work in Chromium |
 | `npm run check` | All of the above, as in CI |
 | `npm run print:pdf` | Reprints `training/briefing.pdf` from its HTML; not a check |

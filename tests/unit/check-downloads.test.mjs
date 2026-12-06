@@ -3,7 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { checkDownloads, containsFact, contentBlocks } from "../../scripts/check-downloads.mjs";
+import { checkDownloads, containsFact, contentBlocks, printedText } from "../../scripts/check-downloads.mjs";
 import { ROOT } from "../../scripts/lib/site.mjs";
 
 test("a fact matches only as a whole", () => {
@@ -25,6 +25,8 @@ test("chapter navigation is not part of the printed text", () => {
     <table><tr><th>Цена</th><td>2&nbsp;000&nbsp;₽</td></tr></table>
   </main>`;
   assert.deepEqual(contentBlocks(html).map((block) => block.text), ["Абзац главы.", "Цена", "2 000 ₽"]);
+  assert.doesNotMatch(printedText(html), /Тема|К началу главы|Скрытый/);
+  assert.match(printedText(html), /Глава/);
 });
 
 // The real HTML and downloads, copied so that each test can change one file.
@@ -106,6 +108,18 @@ test("a tariff deleted only from the HTML and the fact list fails", async () => 
   });
   assert.equal(errors.length, 1, errors.join("\n"));
   assert.match(errors[0], /^docs\/decision\.pdf: text differs from the HTML.*\n {2}not in the HTML: .*Корп/);
+});
+
+test("a subheading deleted only from the HTML fails even if the chapter navigation names it", async () => {
+  const errors = await publishedCopy((root) => rewrite(root, "docs/operating-model.html", /<h2[^>]*>Что изучить перед выбором<\/h2>\s*/, ""));
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: "Что изучить перед выбором"/);
+});
+
+test("a number removed from a table heading fails; list numbers drawn by CSS do not", async () => {
+  const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", />1\. Требования</, ">Требования<"));
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.match(errors[0], /^training\/briefing\.pdf: text differs from the HTML.*\n {2}not in the HTML: "1\. Требования/);
 });
 
 test("a download missing from the list fails", async () => {
