@@ -82,8 +82,9 @@ test("a link to a file of this repository on GitHub is checked against local fil
   assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);
 });
 
-test("external links are not checked", async () => {
-  assert.deepEqual(await errorsFor('<a href="https://example.com/gone">x</a>'), []);
+test("external links are not checked and not counted as checked", async () => {
+  const root = await siteWith({ "index.html": page('<a href="https://example.com/gone">x</a> <a href="mailto:a@example.com">m</a> <a href="#top">t</a><span id="top"></span>') });
+  assert.deepEqual(await checkLinks(root), { errors: [], checked: 1, external: 2, files: 1 });
 });
 
 test("a Markdown link to a directory opens its README.md, an HTML link does not", async () => {

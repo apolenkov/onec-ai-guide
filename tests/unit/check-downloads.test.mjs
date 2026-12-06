@@ -72,6 +72,17 @@ test("a new price only in the HTML fails", async () => {
   assert.ok(errors.some((error) => error.includes('no longer contains "Базовый 2 000 ₽ 18 000 ₽"')), errors.join("\n"));
 });
 
+test("a new subscription term or limit only in the HTML fails", async () => {
+  for (const [pattern, replacement, fact] of [
+    [/оформляют на 1, 6 или 12 месяцев/, "оформляют на 3, 6 или 12 месяцев", "тариф API оформляют на 1, 6 или 12 месяцев"],
+    [/от 1 до 100 пользователей/, "от 1 до 200 пользователей", "от 1 до 100 пользователей"],
+    [/5-часовой и недельный лимиты зависят/, "5-часовой и суточный лимиты зависят", "5-часовой и недельный лимиты зависят от тарифа"],
+  ]) {
+    const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", pattern, replacement));
+    assert.ok(errors.some((error) => error.includes(`no longer contains "${fact}"`)), errors.join("\n"));
+  }
+});
+
 test("a sentence added only to the HTML of a printed edition fails", async () => {
   const errors = await publishedCopy(async (root) => {
     const file = "docs/operating-model.html";

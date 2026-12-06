@@ -72,6 +72,11 @@ async function existingFile(root, relativePath, fromMarkdown) {
   return info?.isFile() ? relativePath : null;
 }
 
+/** True for a link this script resolves against local files; other schemes and sites are external. */
+function isLocal(raw) {
+  return !EXTERNAL.test(raw) || raw.startsWith(SITE_URL) || REPOSITORY_FILES.some((prefix) => raw.startsWith(prefix));
+}
+
 /** Checks every internal link in the HTML and Markdown files under root. */
 export async function checkLinks(root = ROOT) {
   const targetCache = new Map();
@@ -83,7 +88,7 @@ export async function checkLinks(root = ROOT) {
   /** Returns an error message for a broken internal link, or null. */
   async function checkLink(file, raw) {
     let reference = raw;
-    let base = new URL(file.split(path.sep).join("/"), BASE);
+    let base = new URL(file, BASE);
     const repositoryFiles = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
     if (repositoryFiles) {
       // GitHub lists any directory and scrolls to a line anchor (#L2) in any file, so only the path is checked.
@@ -96,8 +101,6 @@ export async function checkLinks(root = ROOT) {
     if (raw.startsWith(SITE_URL)) {
       reference = raw.slice(SITE_URL.length);
       base = new URL(BASE);
-    } else if (EXTERNAL.test(raw)) {
-      return null;
     } else if (raw.startsWith("/")) {
       return "root-relative links leave the project site on GitHub Pages";
     }
@@ -117,24 +120,29 @@ export async function checkLinks(root = ROOT) {
   const files = await listFiles([".html", ".md"], root);
   const errors = [];
   let checked = 0;
+  let external = 0;
   for (const file of files) {
     const source = await readFile(path.join(root, file), "utf8");
     for (const { raw, line } of linksIn(file, source)) {
       if (!raw || raw === "#") continue;
+      if (!isLocal(raw)) {
+        external += 1;
+        continue;
+      }
       checked += 1;
       const error = await checkLink(file, raw);
       if (error) errors.push(`${file}:${line} ${raw}\n  ${error}`);
     }
   }
-  return { errors, checked, files: files.length };
+  return { errors, checked, external, files: files.length };
 }
 
 if (import.meta.main) {
-  const { errors, checked, files } = await checkLinks();
+  const { errors, checked, external, files } = await checkLinks();
   if (errors.length) {
     console.error(errors.join("\n"));
     console.error(`\n${errors.length} broken of ${checked} internal links in ${files} files.`);
     process.exit(1);
   }
-  console.log(`All ${checked} internal links in ${files} files resolve.`);
+  console.log(`All ${checked} internal links in ${files} files resolve. ${external} external links are not checked here.`);
 }
