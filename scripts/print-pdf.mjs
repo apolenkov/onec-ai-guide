@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 import { ROOT } from "./lib/site.mjs";
 
 const PRINTED = { "training/briefing.pdf": "training/briefing.html" };
@@ -17,9 +17,15 @@ const server = spawn(process.execPath, [path.join(ROOT, "scripts/serve.mjs")], {
   env: { ...process.env, PORT: String(PORT) },
   stdio: ["ignore", "pipe", "inherit"],
 });
-await once(server.stdout, "data");
-const browser = await chromium.launch();
+let browser;
 try {
+  await Promise.race([
+    once(server.stdout, "data"),
+    once(server, "exit").then(([code]) => {
+      throw new Error(`The preview server stopped with code ${code}; is port ${PORT} in use?`);
+    }),
+  ]);
+  browser = await chromium.launch();
   const page = await browser.newPage();
   for (const [pdf, html] of Object.entries(PRINTED)) {
     await page.goto(`http://127.0.0.1:${PORT}/${html}`, { waitUntil: "networkidle" });
@@ -28,6 +34,6 @@ try {
     console.log(`Printed ${pdf} from ${html}.`);
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   server.kill();
 }

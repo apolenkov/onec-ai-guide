@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Fails when a download and its HTML edition disagree, or when a download is not listed in
 // scripts/download-facts.json.
-// - A PDF is printed from its HTML, so the two must hold the same text: every paragraph, list item,
-//   table cell and subheading of the HTML must appear in the PDF, and every line of the PDF must
-//   appear in the HTML. Only chapter navigation is left out.
+// - A PDF carries the text of its HTML edition: every paragraph, list item, table cell and
+//   subheading of the HTML must appear in the PDF, and every line of the PDF must appear in the
+//   printed part of the HTML. Chapter navigation is left out in both directions.
 // - DOCX and PPTX are laid out separately, so they must contain the dated facts listed for them:
 //   prices, limits and dates. A fact matches only as a whole: "4 декабря" does not match "14 декабря".
 // Needs pdftotext (poppler-utils) and unzip on PATH.
