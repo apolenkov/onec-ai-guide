@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Stated license scope
-The repository SHALL state in `LICENSE` and in the README which license applies to which files: the guide text and downloads, and the data files `scripts/download-facts.json` and `examples/order-address/cases.json`, under CC BY 4.0, and every other file under the MIT License. `LICENSE` SHALL hold this scope and the MIT text; the CC BY 4.0 text SHALL be in `LICENSE-CC-BY-4.0`.
+The repository SHALL state in `LICENSE` and in the README which license applies to which files: the guide text and downloads, and the data files `scripts/download-facts.json` and `examples/order-address/cases.json`, under CC BY 4.0, and every other file under the MIT License, except the two license texts `LICENSE` and `LICENSE-CC-BY-4.0`. `LICENSE` SHALL hold this scope and the MIT text; the CC BY 4.0 text SHALL be in `LICENSE-CC-BY-4.0`.
 
 #### Scenario: A reader wants to reuse a script or a passage
 - **WHEN** the reader opens the README license section or `LICENSE`

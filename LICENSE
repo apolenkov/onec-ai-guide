@@ -1,11 +1,12 @@
 This repository is licensed in two parts.
 
 1. Code and build: the MIT License, the full text is below. It covers every
-   file that is not listed in part 2: the 1C order rule and its OneScript
-   test (examples/), the browser scripts (.js, .mjs), the style sheets
-   (.css), the publication checks (scripts/), the tests (tests/), the GitHub
-   Actions workflows, package.json and package-lock.json, and the
-   configuration files of the tools.
+   file that is not listed in part 2 and is not one of the two license texts,
+   LICENSE and LICENSE-CC-BY-4.0: the 1C order rule and its OneScript test
+   (examples/), the browser scripts (.js), the style sheets (.css), the
+   publication checks (scripts/), the tests (tests/), the GitHub Actions
+   workflows, package.json and package-lock.json, and the configuration files
+   of the tools.
 
 2. Text and data of the guide: Creative Commons Attribution 4.0
    International. The full legal text is in the file LICENSE-CC-BY-4.0. It
