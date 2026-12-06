@@ -38,7 +38,7 @@
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The author chooses topics and sources, writes requirements in OpenSpec, approves the plan and merges every pull request; AI agents (Claude Code and Codex) draft changes, checks and tests, and a model of another family reviews each change in a fresh context before CI and merge. Commits drafted by an agent carry a `Co-Authored-By` trailer.
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The author chooses topics and sources, writes requirements in OpenSpec, approves the plan and merges every pull request; AI agents (Claude Code and Codex) draft changes, checks and tests, and a model of another family that did not draft a change reviews it; CI runs before every merge. Commits drafted by an agent carry a `Co-Authored-By` trailer.
 
 ## Проверить локально
 
@@ -69,7 +69,7 @@ openspec/                                   требования к издани
 
 ## Как сделан проект
 
-Автор ведет издание: выбирает темы и источники, записывает требования в OpenSpec (каталог `openspec/`), принимает план и сам сливает каждый pull request. Черновики правок, проверки и тесты готовят ИИ-агенты Claude Code и Codex. Перед слиянием правку проверяет модель другого семейства в свежем контексте по правилам [REVIEW.md](REVIEW.md), затем CI. Коммиты, которые подготовил агент, помечены строкой `Co-Authored-By`.
+Автор ведет издание: выбирает темы и источники, записывает требования в OpenSpec (каталог `openspec/`), принимает план и сам сливает каждый pull request. Черновики правок, проверки и тесты готовят ИИ-агенты Claude Code и Codex. Перед слиянием правку проверяют модель другого семейства, которая ее не готовила (правила в [REVIEW.md](REVIEW.md)), и CI. Коммиты, которые подготовил агент, помечены строкой `Co-Authored-By`.
 
 ## Лицензия
 
