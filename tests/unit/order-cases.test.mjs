@@ -9,7 +9,7 @@ const TABLE_START = "| Адрес | Действие менеджера | Что
 
 /** Rows of the first Markdown table that starts with the given header, as arrays of cells. */
 function tableRows(markdown, header) {
-  const lines = markdown.split("\n");
+  const lines = markdown.split(/\r?\n/);
   const start = lines.indexOf(header);
   if (start < 0) return null;
   const rows = [];
@@ -28,7 +28,7 @@ test("the README table and examples/order-address/cases.json list the same rows"
   assert.deepEqual(rows, cases.map((row) => [row.address, row.action, row.outcome]));
 });
 
-test("a changed README row is reported", () => {
-  const readme = [TABLE_START, "|---|---|---|", "| Пустой | Провести | Запрещает проведение |", "", "Текст"].join("\n");
+test("the table is read from text with Windows line endings", () => {
+  const readme = [TABLE_START, "|---|---|---|", "| Пустой | Провести | Запрещает проведение |", "", "Текст"].join("\r\n");
   assert.deepEqual(tableRows(readme, TABLE_START), [["Пустой", "Провести", "Запрещает проведение"]]);
 });

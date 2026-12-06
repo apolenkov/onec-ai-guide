@@ -84,15 +84,18 @@ export async function checkLinks(root = ROOT) {
   async function checkLink(file, raw) {
     let reference = raw;
     let base = new URL(file.split(path.sep).join("/"), BASE);
-    let onGitHub = file.endsWith(".md");
     const repositoryFiles = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
+    if (repositoryFiles) {
+      // GitHub lists any directory and scrolls to a line anchor (#L2) in any file, so only the path is checked.
+      const { pathname } = new URL(raw.slice(repositoryFiles.length), BASE);
+      const repositoryPath = decode(pathname);
+      if (repositoryPath === null) return "malformed percent-encoding";
+      const info = await stat(path.join(root, repositoryPath)).catch(() => null);
+      return info ? null : `missing file ${repositoryPath.slice(1)}`;
+    }
     if (raw.startsWith(SITE_URL)) {
       reference = raw.slice(SITE_URL.length);
       base = new URL(BASE);
-    } else if (repositoryFiles) {
-      reference = raw.slice(repositoryFiles.length);
-      base = new URL(BASE);
-      onGitHub = true;
     } else if (EXTERNAL.test(raw)) {
       return null;
     } else if (raw.startsWith("/")) {
@@ -105,7 +108,7 @@ export async function checkLinks(root = ROOT) {
     if (pathname === null || fragment === null) return "malformed percent-encoding";
 
     const targetPath = pathname.slice(1) || "index.html";
-    const target = await existingFile(root, targetPath, onGitHub);
+    const target = await existingFile(root, targetPath, file.endsWith(".md"));
     if (!target) return `missing file ${targetPath}`;
     if (!fragment || !target.endsWith(".html")) return null;
     return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;

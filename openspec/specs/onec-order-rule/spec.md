@@ -18,7 +18,7 @@ The repository SHALL contain the order rule as a 1C common-module function that 
 - **THEN** the function does not ask, and the test passes.
 
 ### Requirement: The README table and the tests share one list of rows
-The rows of the README table SHALL also be kept in `examples/order-address/cases.json`. The OneScript test and the browser test SHALL take their rows from that file, and a unit test SHALL fail when the file and the README table differ.
+The rows of the README table SHALL also be kept in `examples/order-address/cases.json`. The OneScript test SHALL check the answer of the function for each row, the browser test SHALL fail when a row has no scenario on the practice page, and a unit test SHALL fail when the file and the README table differ. The result text of a row is not compared with the page.
 
 #### Scenario: A README row changes
 - **WHEN** a row of the README table changes and `cases.json` does not

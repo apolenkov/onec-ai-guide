@@ -24,10 +24,10 @@
 | Пустой | Провести, затем отменить | Заказ остается непроведенным, новых движений нет |
 | Любой | Записать черновик | Сохраняет черновик без предупреждения |
 
-Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Строки таблицы повторены в [`examples/order-address/cases.json`](examples/order-address/cases.json), модульный тест сверяет файл с README. По этим строкам работают два теста:
+Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Строки таблицы повторены в [`examples/order-address/cases.json`](examples/order-address/cases.json), модульный тест сверяет файл с README. С этими строками работают два теста:
 
-- правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет его тест в OneScript и проверяет код в BSL Language Server;
-- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): тест `tests/e2e/order-example.spec.mjs` в Playwright.
+- правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет его тест в OneScript, который проверяет ответ функции в каждой строке, и проверяет код в BSL Language Server;
+- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): тест `tests/e2e/order-example.spec.mjs` в Playwright проверяет, что у каждой строки есть сценарий на странице. Текст результата на странице задан в тесте отдельно и с таблицей не сверяется.
 
 ![Карта разработки 1С с ИИ и пример проверки заказа без адреса](docs/media/demo.gif)
 

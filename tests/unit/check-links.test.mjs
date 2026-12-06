@@ -75,7 +75,8 @@ test("a link to the published site is checked against local files", async () => 
 test("a link to a file of this repository on GitHub is checked against local files", async () => {
   const root = await siteWith({
     "examples/rule/README.md": "# Rule",
-    "index.html": page(`<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> <a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`),
+    "tests/one.mjs": "",
+    "index.html": page(`<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> <a href="${REPOSITORY_URL}tree/main/tests">dir</a> <a href="${REPOSITORY_URL}blob/main/index.html#L2">line</a> <a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`),
   });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);

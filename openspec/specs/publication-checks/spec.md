@@ -22,7 +22,7 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **THEN** the download check fails and names the PDF and the text that differs: the HTML file and line of text missing from the PDF, or the PDF line missing from the HTML.
 
 #### Scenario: An external source stops answering
-- **WHEN** a linked external page stops answering
+- **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
 - **THEN** the weekly link run fails and names the file and the link, and pull requests are not blocked.
 
 ### Requirement: The briefing PDF can be reprinted

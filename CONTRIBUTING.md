@@ -36,7 +36,7 @@ When the text changes, reprint the PDF: `npm run print:pdf` for the briefing, th
 | `npm run print:pdf` | Reprints `training/briefing.pdf` from its HTML; not a check |
 | `oscript examples/order-address/test.os` | The 1C version of the order rule answers every row of `cases.json` except cancellation, which the form handles; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/` |
 
-External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A weekly run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`) reports broken ones; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
+External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A weekly run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
 ```sh
 lychee --no-progress './**/*.html' README.md
