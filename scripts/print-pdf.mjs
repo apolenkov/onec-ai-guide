@@ -8,14 +8,13 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
-import { ROOT } from "./lib/site.mjs";
+import { PRINT_EXCLUDED_SELECTOR, ROOT, SITE_URL } from "./lib/site.mjs";
 
 const PRINTED = { "training/briefing.pdf": "training/briefing.html" };
 const GUIDES = {
   "docs/decision.pdf": ["docs/decision.html", "docs/decision-02.html"],
   "docs/operating-model.pdf": ["docs/operating-model.html", "docs/operating-model-02.html"],
 };
-const PUBLIC_URL = "https://apolenkov.github.io/onec-ai-guide/";
 // A port of its own, so the script never prints another site that happens to be running.
 const PORT = 8733;
 
@@ -39,7 +38,7 @@ try {
       for (const link of main.querySelectorAll("a[href]")) {
         link.href = new URL(link.getAttribute("href"), publicUrl).href;
       }
-    }, new URL(html, PUBLIC_URL).href);
+    }, new URL(html, SITE_URL).href);
     // The page sets its own size with @page; the edition is printed with backgrounds, as on screen.
     await page.pdf({ path: path.join(ROOT, pdf), preferCSSPageSize: true, printBackground: true });
     console.log(`Printed ${pdf} from ${html}.`);
@@ -50,10 +49,9 @@ try {
     let title;
     for (const [index, html] of parts.entries()) {
       await page.goto(`http://127.0.0.1:${PORT}/${html}`, { waitUntil: "networkidle" });
-      const part = await page.locator(".main-article").evaluate((original, { index, publicUrl }) => {
+      const part = await page.locator(".main-article").evaluate((original, { index, publicUrl, excluded }) => {
         const article = original.cloneNode(true);
-        article.querySelectorAll("script, style, nav, .chapter-context, .chapter-start, .chapter-continue, .part-navigation, .topic-neighbors, [hidden]")
-          .forEach((element) => element.remove());
+        article.querySelectorAll(excluded).forEach((element) => element.remove());
         const heading = article.querySelector("h1");
         const title = heading?.textContent;
         if (index > 0) heading?.remove();
@@ -61,7 +59,7 @@ try {
           link.href = new URL(link.getAttribute("href"), publicUrl).href;
         }
         return { content: article.innerHTML, title };
-      }, { index, publicUrl: new URL(html, PUBLIC_URL).href });
+      }, { index, publicUrl: new URL(html, SITE_URL).href, excluded: PRINT_EXCLUDED_SELECTOR });
       title ??= part.title;
       articles.push(part.content);
     }
