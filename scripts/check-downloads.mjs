@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Fails when a download and its HTML edition disagree, or when a download is not listed in
 // scripts/download-facts.json.
-// - A PDF is printed from its HTML, so every paragraph, list item, table cell and subheading of the
-//   HTML must appear in the PDF text. Only chapter navigation is left out.
+// - A PDF is printed from its HTML, so the two must hold the same text: every paragraph, list item,
+//   table cell and subheading of the HTML must appear in the PDF, and every line of the PDF must
+//   appear in the HTML. Only chapter navigation is left out.
 // - DOCX and PPTX are laid out separately, so they must contain the dated facts listed for them:
 //   prices, limits and dates. A fact matches only as a whole: "4 декабря" does not match "14 декабря".
 // Needs pdftotext (poppler-utils) and unzip on PATH.
@@ -14,10 +15,12 @@ import { ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.mjs";
 
 // Chapter navigation is on the page but not in the printed edition.
 const NAVIGATION = new Set(["chapter-context", "chapter-start", "chapter-continue", "part-navigation", "topic-neighbors"]);
-const SKIPPED = new Set(["script", "style", "template", "nav", "header", "footer"]);
+const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);
 // h1 is left out: in a continuation part it repeats the chapter title with a part marker.
 const BLOCKS = new Set(["p", "li", "td", "th", "dt", "dd", "h2", "h3", "h4", "h5", "h6", "figcaption", "blockquote"]);
 const MISSING_SHOWN = 5;
+// Numbers of ordered lists come from CSS counters, so the PDF has them and the HTML text does not.
+const LIST_NUMBER = /^\d{1,2}\.\s+/;
 
 /** True when the fact occurs as a whole, not as part of a longer number or word. */
 export function containsFact(text, fact) {
@@ -54,6 +57,8 @@ export function contentBlocks(html) {
 export async function checkDownloads(root = ROOT) {
   const manifest = JSON.parse(await readFile(path.join(root, "scripts/download-facts.json"), "utf8"));
   const run = (command, args) => execFileSync(command, args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  // Content-stream order, one printed line per line of text.
+  const pdfText = (file) => run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]);
 
   function officeText(file, partPattern, paragraphEnd) {
     const parts = run("unzip", ["-Z1", file])
@@ -67,7 +72,7 @@ export async function checkDownloads(root = ROOT) {
   }
 
   const extractors = {
-    ".pdf": (file) => run("pdftotext", ["-raw", "-enc", "UTF-8", file, "-"]),
+    ".pdf": (file) => pdfText(file),
     ".docx": (file) => officeText(file, /^word\/document\.xml$/, "</w:p>"),
     ".pptx": (file) => officeText(file, /^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
   };
@@ -97,16 +102,23 @@ export async function checkDownloads(root = ROOT) {
       }
       if (!download.endsWith(".pdf")) continue;
       const printed = squash(text);
-      const missing = [];
+      const html = squash(htmlText);
+      const differences = [];
       for (const { file, source } of pages) {
         for (const block of contentBlocks(source)) {
           textChecks += 1;
-          if (!printed.includes(squash(block.text))) missing.push(`${file}:${block.line} "${block.text.slice(0, 90)}"`);
+          if (!printed.includes(squash(block.text))) differences.push(`not in the PDF: ${file}:${block.line} "${block.text.slice(0, 90)}"`);
         }
       }
-      if (missing.length) {
-        const more = missing.length > MISSING_SHOWN ? `\n  … and ${missing.length - MISSING_SHOWN} more` : "";
-        errors.push(`${download}: text from the HTML is missing; reprint it\n  ${missing.slice(0, MISSING_SHOWN).join("\n  ")}${more}`);
+      for (const line of pdfText(download).split(/[\n\f]/)) {
+        const printedLine = squash(line.trim().replace(LIST_NUMBER, ""));
+        if (!printedLine) continue;
+        textChecks += 1;
+        if (!html.includes(printedLine)) differences.push(`not in the HTML: "${normalizeText(line).slice(0, 90)}"`);
+      }
+      if (differences.length) {
+        const more = differences.length > MISSING_SHOWN ? `\n  … and ${differences.length - MISSING_SHOWN} more` : "";
+        errors.push(`${download}: text differs from the HTML; reprint it\n  ${differences.slice(0, MISSING_SHOWN).join("\n  ")}${more}`);
       }
     }
   }

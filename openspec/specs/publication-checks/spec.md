@@ -18,8 +18,8 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **THEN** the download check fails and names the file and the fact.
 
 #### Scenario: A sentence changes only in the HTML of a printed edition
-- **WHEN** a paragraph, list item, table cell or subheading of a chapter changes and its PDF is not reprinted
-- **THEN** the download check fails and names the PDF, the HTML file and line, and the missing text.
+- **WHEN** a paragraph, list item, table cell or subheading of a chapter is added, changed or removed and its PDF is not reprinted
+- **THEN** the download check fails and names the PDF and the text that differs: the HTML file and line of text missing from the PDF, or the PDF line missing from the HTML.
 
 ### Requirement: The order example behaves as the guide describes
 The order example SHALL show a warning before posting an order without an address, post the order after confirmation, leave a new order unposted after cancellation, and save a draft without a warning. Without JavaScript the page SHALL show the same rules as text.

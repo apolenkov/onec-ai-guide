@@ -60,13 +60,13 @@ test("the published downloads agree with the HTML", async () => {
 
 test("a new edition date only in the HTML fails", async () => {
   const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", /(?<!\d)4 декабря 2026/, "14 декабря 2026"));
-  assert.ok(errors.some((error) => error.startsWith("training/briefing.pdf: text from the HTML is missing")), errors.join("\n"));
+  assert.ok(errors.some((error) => error.startsWith("training/briefing.pdf: text differs from the HTML")), errors.join("\n"));
   assert.ok(errors.some((error) => error.includes('no longer contains "4 декабря 2026"')), errors.join("\n"));
 });
 
 test("a new price only in the HTML fails", async () => {
   const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", /(?<![\d;])2&nbsp;000&nbsp;₽/, "12&nbsp;000&nbsp;₽"));
-  assert.ok(errors.some((error) => error.startsWith("docs/decision.pdf: text from the HTML is missing")), errors.join("\n"));
+  assert.ok(errors.some((error) => error.startsWith("docs/decision.pdf: text differs from the HTML")), errors.join("\n"));
   assert.ok(errors.some((error) => error.includes('no longer contains "Базовый 2 000 ₽ 18 000 ₽"')), errors.join("\n"));
 });
 
@@ -80,7 +80,32 @@ test("a sentence added only to the HTML of a printed edition fails", async () =>
     await writeFile(path.join(root, file), lines.join("\n"));
   });
   assert.equal(errors.length, 1, errors.join("\n"));
-  assert.match(errors[0], /^docs\/operating-model\.pdf: text from the HTML is missing.*\n.*Новое предложение без печатной копии/);
+  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the PDF: .*Новое предложение без печатной копии/);
+});
+
+test("a paragraph deleted only from the HTML of a printed edition fails", async () => {
+  const errors = await publishedCopy(async (root) => {
+    const file = "docs/operating-model.html";
+    const source = await readFile(path.join(root, file), "utf8");
+    const lines = source.split("\n");
+    const { line } = contentBlocks(source).find((block) => block.text.length > 60 && /^\s*<p>.*<\/p>\s*$/.test(lines[block.line - 1]));
+    lines.splice(line - 1, 1);
+    await writeFile(path.join(root, file), lines.join("\n"));
+  });
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.match(errors[0], /^docs\/operating-model\.pdf: text differs from the HTML.*\n {2}not in the HTML: /);
+});
+
+test("a tariff deleted only from the HTML and the fact list fails", async () => {
+  const errors = await publishedCopy(async (root) => {
+    await rewrite(root, "docs/decision.html", /<tr>(?:(?!<\/tr>)[\s\S])*?>Корп<[\s\S]*?<\/tr>\s*/, "");
+    const manifestFile = path.join(root, "scripts/download-facts.json");
+    const list = JSON.parse(await readFile(manifestFile, "utf8"));
+    for (const edition of list.editions) edition.facts = edition.facts.filter((fact) => !fact.startsWith("Корп "));
+    await writeFile(manifestFile, JSON.stringify(list));
+  });
+  assert.equal(errors.length, 1, errors.join("\n"));
+  assert.match(errors[0], /^docs\/decision\.pdf: text differs from the HTML.*\n {2}not in the HTML: .*Корп/);
 });
 
 test("a download missing from the list fails", async () => {

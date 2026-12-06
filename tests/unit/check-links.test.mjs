@@ -47,6 +47,11 @@ test("a missing file is reported with its source line", async () => {
   assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file docs\/gone\.html$/);
 });
 
+test("a link inside <noscript> is checked", async () => {
+  const [error] = await errorsFor('<noscript><a href="docs/gone.html">x</a></noscript>');
+  assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file/);
+});
+
 test("a link inside an HTML comment is ignored", async () => {
   assert.deepEqual(await errorsFor('<!-- <a href="docs/gone.html">x</a> -->'), []);
 });

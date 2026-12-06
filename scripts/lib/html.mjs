@@ -2,7 +2,8 @@
 // positions are handled as in a browser, without regular expressions.
 import { parse, parseFragment } from "parse5";
 
-const OPTIONS = { sourceCodeLocationInfo: true };
+// scriptingEnabled: false parses <noscript> content as markup, so its links are checked too.
+const OPTIONS = { sourceCodeLocationInfo: true, scriptingEnabled: false };
 
 export const parseDocument = (source) => parse(source, OPTIONS);
 
