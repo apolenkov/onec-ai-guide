@@ -8,7 +8,7 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **THEN** the link check fails and names the source file and the missing fragment.
 
 #### Scenario: A change renames a heading that a Markdown link points to
-- **WHEN** a pull request renames or removes a heading of a Markdown file while a link in the same or another Markdown file points to its fragment
+- **WHEN** a pull request renames or removes a heading of a Markdown file while a relative link in the same or another Markdown file points to its fragment
 - **THEN** the link check fails and names the source file, the line and the missing fragment.
 
 #### Scenario: A price changes only in the HTML

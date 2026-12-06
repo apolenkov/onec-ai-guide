@@ -28,16 +28,18 @@ export function fragmentTargets(html) {
   return targets;
 }
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const HEADING = /^ {0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
-// GitHub scrolls to a line of any file, so a line anchor needs no target.
+// GitHub shows a Markdown file rendered; only its source view (?plain=1) scrolls to a line.
 const LINE_ANCHOR = /^L\d+(?:-L\d+)?$/;
 
 /** The anchor GitHub makes from the text of a heading: lower case, punctuation removed, spaces to hyphens. */
 function headingSlug(heading) {
   return heading
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]*>/g, "")
+    .replace(/&[a-z]+;|&#\d+;/gi, (entity) => decodeEntities(entity))
     .replace(/[`*~]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
@@ -50,9 +52,9 @@ export function markdownAnchors(markdown) {
   const seen = new Map();
   let fence = null;
   for (const line of markdown.split(/\r?\n/)) {
-    const marker = FENCE.exec(line)?.[1];
+    const [, marker, rest] = FENCE.exec(line) ?? [];
     if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length) fence = null;
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length && !rest.trim()) fence = null;
       continue;
     }
     if (marker) {
@@ -159,7 +161,7 @@ export async function checkLinks(root = ROOT) {
     const target = await existingFile(root, targetPath, file.endsWith(".md"));
     if (!target) return `missing file ${targetPath}`;
     if (!fragment || !/\.(?:html|md)$/.test(target)) return null;
-    if (target.endsWith(".md") && LINE_ANCHOR.test(fragment)) return null;
+    if (target.endsWith(".md") && url.search === "?plain=1" && LINE_ANCHOR.test(fragment)) return null;
     return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;
   }
 
