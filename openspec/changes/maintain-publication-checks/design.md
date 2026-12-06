@@ -9,7 +9,7 @@
 - **Same-file fragments are checked.** A link such as `#in-english` inside a Markdown file resolves against that file.
 - **Known limits.** Setext headings, headings written as raw HTML, underscore emphasis and reference-style links in a heading are not modelled. A heading that needs them is outside the check and a link to it would be reported; the fix then is a plainer heading.
 - **The date and the price come from the facts file.** The tests change the first date fact of the briefing edition and the monthly price of the first tariff. They keep the literal subscription terms, because in the HTML those are running text split by markup, and the literal headings and table text, which are structure rather than dated facts.
-- **Updates are monthly and grouped.** One pull request per ecosystem per month keeps review work small. `commit-message.prefix` keeps Conventional Commits. The OneScript and BSL Language Server archives are downloaded by script with a checksum, so Dependabot cannot see them.
+- **Updates are monthly and grouped.** One pull request per ecosystem per month keeps review work small. `commit-message.prefix` keeps Conventional Commits. The OneScript and BSL Language Server archives are downloaded by script with a checksum, so Dependabot does not update them.
 
 ## Risks and verification
 

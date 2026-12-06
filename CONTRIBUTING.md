@@ -28,7 +28,7 @@ When printed text changes, run `npm run print:pdf` and inspect the resulting pag
 | Command | What it proves |
 |---|---|
 | `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
-| `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json` (`node:test`) |
+| `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json`; Dependabot covers every pinned ecosystem (`node:test`) |
 | `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves; a fragment in a Markdown file must be one of its headings (as GitHub numbers them) or a line anchor like `#L10` |
 | `npm run check:downloads` | Every text block of the HTML is in its PDF, and every PDF line is in the HTML; DOCX and PPTX contain the listed dated facts and order rule |
 | `npm run test:e2e` | The order example, its no-JS fallback, the stage map, return routes, legacy fragments, 320 px layout and table access work in Chromium |
@@ -37,6 +37,8 @@ When printed text changes, run `npm run print:pdf` and inspect the resulting pag
 | `oscript examples/order-address/test.os` | The warning decision matches all three rows of `cases.json`, expanded into six input combinations including ordinary spaces; needs [OneScript](https://github.com/EvilBeaver/OneScript/releases) 2.2.0. CI also runs BSL Language Server on `examples/order-address/`; neither executes the document form or proves posting on the 1C platform |
 
 If the standard Playwright browser cannot be installed locally, `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chromium` selects an existing Chromium for browser tests and PDF printing. Record its version with the local result; CI still installs the browser pinned by Playwright.
+
+Dependabot (`.github/dependabot.yml`) proposes one grouped pull request a month for GitHub Actions and one for npm. It does not update the OneScript and BSL Language Server versions in `.github/workflows/ci.yml` or the Node.js version in `.node-version`: change those, and the two `*_SHA256` values next to them, by hand.
 
 External links do not gate pull requests: some sources are Russian sites that block or slow down CI runners. A weekly run of [lychee](https://github.com/lycheeverse/lychee) (`.github/workflows/links.yml`) reports broken ones in the HTML pages and the README; it skips astra.ru and code.1c.ai, which time out or refuse connections from GitHub runners on some runs. Check all of them before a release:
 
