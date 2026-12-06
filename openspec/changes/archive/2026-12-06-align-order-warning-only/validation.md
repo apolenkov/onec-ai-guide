@@ -25,7 +25,11 @@ The standard Playwright Chromium download returned HTTP 403 in the local environ
 
 ## Independent review
 
-A reviewer in a fresh context, separate from the authors, returned **APPROVE with 0 findings**. The reviewer used GPT-5.6; the authors used GPT-6.2, satisfying the different-family rule in `REVIEW.md`. The reviewer independently checked the rule, preservation of an existing refusal, shared cases, browser scenarios, OneScript output, BSL diagnostics and download comparisons.
+A reviewer in a fresh context, separate from the authors, returned **APPROVE with 0 findings**. The reviewer used GPT-5.6 and the authors used GPT-6.2. That is the same model family, so this review did not satisfy the different-family rule in `REVIEW.md`; an earlier version of this record said it did, and it was corrected on 6 December 2026. The reviewer independently checked the rule, preservation of an existing refusal, shared cases, browser scenarios, OneScript output, BSL diagnostics and download comparisons.
+
+### Review by a different family, after the merge
+
+On 6 December 2026 a fresh-context Claude Opus 5.5 reviewed the merged commit `07e3d8b` and returned **PASS** with no blocker and no major finding. It ran the lint, the unit tests, the link and download checks and the 46 browser scenarios, and tried seven deliberate breaks of the rule and its texts; six were caught by the tests. The numbers in the table above matched its own run. It reported two points: this record's sentence on the review families (corrected above), and a narrow gap in `tests/e2e/order-example.spec.mjs`, which does not see a native `window.confirm` dialog whose answer changes nothing (not changed here).
 
 ## Platform acceptance still to perform
 
