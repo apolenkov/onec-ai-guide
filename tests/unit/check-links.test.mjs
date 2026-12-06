@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { checkLinks } from "../../scripts/check-links.mjs";
-import { REPOSITORY_URL, SITE_URL } from "../../scripts/lib/site.mjs";
+import { REPOSITORY_URL, SITE_URL, listFiles, toPosix } from "../../scripts/lib/site.mjs";
 
 const roots = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
@@ -80,6 +80,12 @@ test("a link to a file of this repository on GitHub is checked against local fil
   });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);
+});
+
+test("paths use / on every system", async () => {
+  assert.equal(toPosix("docs\\decision.pdf", "\\"), "docs/decision.pdf");
+  const root = await siteWith({ "docs/a.html": page("<p>a</p>"), "index.html": page("<p>i</p>") });
+  assert.deepEqual(await listFiles([".html"], root), ["docs/a.html", "index.html"]);
 });
 
 test("external links are not checked and not counted as checked", async () => {

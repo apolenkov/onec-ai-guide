@@ -104,6 +104,7 @@ export async function checkDownloads(root = ROOT) {
 
   const errors = [];
   const covered = new Set(manifest.archived.files);
+  const compared = new Set();
   let factChecks = 0;
   let textChecks = 0;
 
@@ -115,6 +116,7 @@ export async function checkDownloads(root = ROOT) {
     }
     for (const download of edition.downloads) {
       covered.add(download);
+      compared.add(download);
       const raw = rawText(download);
       const text = normalizeText(raw);
       for (const fact of edition.facts) {
@@ -151,7 +153,7 @@ export async function checkDownloads(root = ROOT) {
   for (const download of await listFiles([".pdf", ".docx", ".pptx"], root)) {
     if (!covered.has(download)) errors.push(`${download}: not listed in scripts/download-facts.json`);
   }
-  return { errors, factChecks, textChecks, downloads: covered.size };
+  return { errors, factChecks, textChecks, downloads: compared.size };
 }
 
 if (import.meta.main) {

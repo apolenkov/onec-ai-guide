@@ -7,12 +7,15 @@ export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide/";
 
 const SKIPPED_DIRS = new Set([".git", "node_modules", "test-results", "playwright-report", "openspec"]);
 
+/** A relative path with "/" as the separator, whatever the system uses. */
+export const toPosix = (file, separator = path.sep) => file.split(separator).join("/");
+
 /** Paths relative to root of files with the given extensions, sorted, with "/" as the separator on every system. */
 export async function listFiles(extensions, root = ROOT) {
   const entries = await readdir(root, { recursive: true, withFileTypes: true });
   return entries
     .filter((entry) => entry.isFile() && extensions.includes(path.extname(entry.name)))
-    .map((entry) => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join("/"))
+    .map((entry) => toPosix(path.relative(root, path.join(entry.parentPath, entry.name))))
     .filter((file) => !file.split("/").some((part) => SKIPPED_DIRS.has(part)))
     .sort();
 }
