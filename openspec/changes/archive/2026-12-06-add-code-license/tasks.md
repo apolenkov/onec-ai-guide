@@ -5,6 +5,6 @@
 
 ## 2. Verification
 
-- [x] 2.1 Every tracked file falls under exactly one rule: the four code extensions, or everything else (`git ls-files` grouped by extension, recorded in the pull request).
+- [x] 2.1 Every tracked file falls under exactly one rule: the guide text and the two named data files under CC BY 4.0, every other file under MIT (`git ls-files` grouped by extension, recorded in the pull request).
 - [x] 2.2 Run `openspec validate --all --strict` and `npm run lint`, `npm run test:unit`, `npm run check:links`.
 - [x] 2.3 Obtain the independent review required by `REVIEW.md`, address findings and archive this change.

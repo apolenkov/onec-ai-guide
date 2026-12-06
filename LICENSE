@@ -1,16 +1,19 @@
 This repository is licensed in two parts.
 
-1. Code: the MIT License, the full text is below. It covers every file with
-   the extension .bsl, .os, .js or .mjs: the 1C order rule and its OneScript
-   test (examples/), the browser scripts of the pages, the publication checks
-   (scripts/), the tests (tests/) and the tool configuration files that have one of
-   these extensions. Other configuration files, such as package.json, stay
-   under part 2.
+1. Code and build: the MIT License, the full text is below. It covers every
+   file that is not listed in part 2: the 1C order rule and its OneScript
+   test (examples/), the browser scripts (.js, .mjs), the style sheets
+   (.css), the publication checks (scripts/), the tests (tests/), the GitHub
+   Actions workflows, package.json and package-lock.json, and the
+   configuration files of the tools.
 
-2. Text and everything else: Creative Commons Attribution 4.0 International.
-   The full legal text is in the file LICENSE-CC-BY-4.0. It covers the guide
-   itself: HTML pages, Markdown documents, style sheets, the PDF, DOCX and PPTX
-   downloads, images and CSV templates.
+2. Text and data of the guide: Creative Commons Attribution 4.0
+   International. The full legal text is in the file LICENSE-CC-BY-4.0. It
+   covers the guide itself: HTML pages, Markdown documents, the PDF, DOCX
+   and PPTX downloads, images and CSV templates, and two JSON files that
+   hold data of the guide: scripts/download-facts.json (the dated facts of
+   the downloads) and examples/order-address/cases.json (the rows of the
+   order table).
 
 Material of other authors that the guide quotes or links to keeps its own
 license.
@@ -21,7 +24,7 @@ MIT License (code)
 
 MIT License
 
-Copyright (c) 2026 Aleksandr Polenkov
+Copyright (c) 2026 apolenkov
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

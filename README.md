@@ -42,7 +42,7 @@
 
 ## In English
 
-A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code (`.bsl`, `.os`, `.js`, `.mjs`) is MIT-licensed; the text and everything else is CC BY 4.0 (see `LICENSE` and `LICENSE-CC-BY-4.0`).
+A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and two JSON files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CC-BY-4.0`).
 
 ## Проверить локально
 
@@ -77,5 +77,5 @@ openspec/                                   требования к издани
 
 Код распространяется по лицензии MIT, текст и остальные материалы по лицензии CC BY 4.0. Что к чему относится и текст MIT: [LICENSE](LICENSE). Полный текст CC BY 4.0: [LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0).
 
-- **MIT:** файлы `.bsl`, `.os`, `.js` и `.mjs`. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц, проверки (`scripts/`), тесты (`tests/`) и файлы настроек инструментов с этими расширениями. Остальные файлы настроек, например `package.json`, остаются под CC BY 4.0.
-- **CC BY 4.0:** страницы HTML, документы Markdown, стили, скачиваемые PDF, DOCX и PPTX, изображения и шаблоны CSV.
+- **MIT:** код и сборка, то есть все файлы, кроме названных в следующем пункте. Это правило заказа на языке 1С и его тест (`examples/`), сценарии страниц (`.js`, `.mjs`), стили (`.css`), проверки (`scripts/`), тесты (`tests/`), workflows GitHub Actions, `package.json`, `package-lock.json` и файлы настроек инструментов.
+- **CC BY 4.0:** страницы HTML, документы Markdown, скачиваемые PDF, DOCX и PPTX, изображения, шаблоны CSV и два файла JSON с данными гайда: `scripts/download-facts.json` и `examples/order-address/cases.json`.
