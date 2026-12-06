@@ -9,7 +9,7 @@ test("the printed edition leaves out scripts, styles, navigation and hidden part
   );
 });
 
-test("every navigation class is a plain class name, so the selector and the download check agree", () => {
+test("every navigation class is a plain class name that is safe in a CSS selector", () => {
   assert.ok(NAVIGATION_CLASSES.length > 0);
   for (const name of NAVIGATION_CLASSES) assert.match(name, /^[a-z]+(-[a-z]+)*$/);
 });
