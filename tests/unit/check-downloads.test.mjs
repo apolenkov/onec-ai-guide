@@ -50,6 +50,16 @@ async function publishedCopy(change = async () => {}) {
   return (await checkDownloads(root)).errors;
 }
 
+// The dated values the tests change are read from the facts list, so a routine update of a date or a price
+// needs no change here. The subscription terms stay literal: in the HTML they are running text split by markup.
+const editionFacts = (html) => manifest.editions.find((edition) => edition.html.includes(html)).facts;
+const escapePattern = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const briefingDate = editionFacts("training/briefing.html").find((fact) => /^\d{1,2} [а-я]+ \d{4}$/.test(fact));
+const [tariff, monthlyPrice] = editionFacts("docs/decision.html")
+  .map((fact) => [fact, /^\S+ ([\d ]+ ₽) [\d ]+ ₽$/.exec(fact)?.[1]])
+  .find(([, price]) => price);
+const nbsp = (text) => text.replaceAll(" ", "&nbsp;");
+
 async function rewrite(root, file, pattern, replacement) {
   const source = await readFile(path.join(root, file), "utf8");
   assert.match(source, pattern, `${file} no longer has the text this test changes`);
@@ -61,15 +71,17 @@ test("the published downloads agree with the HTML", async () => {
 });
 
 test("a new edition date only in the HTML fails", async () => {
-  const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", /(?<!\d)4 декабря 2026/, "14 декабря 2026"));
+  assert.ok(briefingDate, "training/briefing.html lists no date fact");
+  const errors = await publishedCopy((root) => rewrite(root, "training/briefing.html", new RegExp(`(?<!\\d)${escapePattern(briefingDate)}`), `1${briefingDate}`));
   assert.ok(errors.some((error) => error.startsWith("training/briefing.pdf: text differs from the HTML")), errors.join("\n"));
-  assert.ok(errors.some((error) => error.includes('no longer contains "4 декабря 2026"')), errors.join("\n"));
+  assert.ok(errors.some((error) => error.includes(`no longer contains "${briefingDate}"`)), errors.join("\n"));
 });
 
 test("a new price only in the HTML fails", async () => {
-  const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", /(?<![\d;])2&nbsp;000&nbsp;₽/, "12&nbsp;000&nbsp;₽"));
+  assert.ok(tariff, "docs/decision.html lists no tariff price fact");
+  const errors = await publishedCopy((root) => rewrite(root, "docs/decision.html", new RegExp(`(?<![\\d;])${escapePattern(nbsp(monthlyPrice))}`), `1${nbsp(monthlyPrice)}`));
   assert.ok(errors.some((error) => error.startsWith("docs/decision.pdf: text differs from the HTML")), errors.join("\n"));
-  assert.ok(errors.some((error) => error.includes('no longer contains "Базовый 2 000 ₽ 18 000 ₽"')), errors.join("\n"));
+  assert.ok(errors.some((error) => error.includes(`no longer contains "${tariff}"`)), errors.join("\n"));
 });
 
 test("a new subscription term or limit only in the HTML fails", async () => {

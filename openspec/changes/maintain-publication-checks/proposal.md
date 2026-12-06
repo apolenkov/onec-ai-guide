@@ -3,13 +3,13 @@
 Three gaps remain in the publication checks and their upkeep:
 
 - A link from one Markdown file to a heading in another, such as the example README linking to the README heading about the order example, is not checked. Renaming the heading would break the link and every check would stay green.
-- The unit tests of the download check mutate the real files, which is deliberate, but they search for literal dates, prices and subscription terms. A routine update of a dated fact fails tests that are unrelated to the update.
+- The unit tests of the download check mutate the real files, which is deliberate, but two of them search for a literal date and a literal price. A routine update of that date or price fails tests that are unrelated to the update.
 - Actions are pinned to commits and npm packages to exact versions, but nothing proposes updates.
 
 ## What Changes
 
 - Check fragments that point into Markdown files: headings as GitHub numbers them, and line anchors such as `#L10`.
-- Read the dated values the download tests change from `scripts/download-facts.json` instead of repeating them in the tests.
+- Read the edition date and the first tariff price that the download tests change from `scripts/download-facts.json` instead of repeating them in the tests.
 - Add `.github/dependabot.yml` for GitHub Actions and npm, monthly and grouped, and a unit test that every pinned ecosystem has an entry.
 - Say in CONTRIBUTING.md that the OneScript and BSL Language Server pins in `ci.yml` are updated by hand.
 

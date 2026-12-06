@@ -5,7 +5,7 @@
 
 ## 2. Download tests
 
-- [ ] 2.1 Read the date, price and term facts the tests change from `scripts/download-facts.json` (`npm run test:unit`; the same tests still fail when only the HTML changes).
+- [ ] 2.1 Read the edition date and the first tariff price that the download tests change from `scripts/download-facts.json` (`npm run test:unit`; the same tests still fail when only the HTML changes).
 
 ## 3. Dependencies
 
