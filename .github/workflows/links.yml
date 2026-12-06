@@ -27,4 +27,5 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --no-progress --max-retries 3 --timeout 30 './**/*.html' README.md
+          # astra.ru does not answer runners outside Russia; check its links locally before a release.
+          args: --no-progress --max-retries 3 --timeout 30 --exclude '^https://astra\.ru/' './**/*.html' README.md
