@@ -16,3 +16,10 @@ The repository SHALL contain the order rule as a 1C common-module function that 
 #### Scenario: A draft is saved without an address
 - **WHEN** the manager saves a draft with an empty address
 - **THEN** the function does not ask, and the test passes.
+
+### Requirement: The README table and the tests share one list of rows
+The rows of the README table SHALL also be kept in `examples/order-address/cases.json`. The OneScript test and the browser test SHALL take their rows from that file, and a unit test SHALL fail when the file and the README table differ.
+
+#### Scenario: A README row changes
+- **WHEN** a row of the README table changes and `cases.json` does not
+- **THEN** the unit test fails and shows both tables.

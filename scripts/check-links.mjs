@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 // Fails when an internal link, image or legacy bookmark points to a missing file or fragment.
-// Links to the published site are checked against the local files of the same path.
+// Links to the published site and to files of this repository on GitHub are checked against the
+// local files of the same path.
 // External links are not checked here; see CONTRIBUTING.md.
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { attribute, elements, parseDocument, parseHtmlFragment } from "./lib/html.mjs";
-import { ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.mjs";
+import { REPOSITORY_URL, ROOT, SITE_URL, decodeEntities, lineOf, listFiles } from "./lib/site.mjs";
 
 const LINK_ATTRIBUTES = ["href", "src", "data-bookmark"];
 const MARKDOWN_LINK = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const EXTERNAL = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 const BASE = "http://site.invalid/";
+// GitHub shows a file under blob/ and a directory, with its README.md, under tree/.
+const REPOSITORY_FILES = ["blob/main/", "tree/main/"].map((part) => REPOSITORY_URL + part);
 
 /** Fragments a browser scrolls to: any id, and name only on <a>. */
 export function fragmentTargets(html) {
@@ -81,9 +84,15 @@ export async function checkLinks(root = ROOT) {
   async function checkLink(file, raw) {
     let reference = raw;
     let base = new URL(file.split(path.sep).join("/"), BASE);
+    let onGitHub = file.endsWith(".md");
+    const repositoryFiles = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
     if (raw.startsWith(SITE_URL)) {
       reference = raw.slice(SITE_URL.length);
       base = new URL(BASE);
+    } else if (repositoryFiles) {
+      reference = raw.slice(repositoryFiles.length);
+      base = new URL(BASE);
+      onGitHub = true;
     } else if (EXTERNAL.test(raw)) {
       return null;
     } else if (raw.startsWith("/")) {
@@ -96,7 +105,7 @@ export async function checkLinks(root = ROOT) {
     if (pathname === null || fragment === null) return "malformed percent-encoding";
 
     const targetPath = pathname.slice(1) || "index.html";
-    const target = await existingFile(root, targetPath, file.endsWith(".md"));
+    const target = await existingFile(root, targetPath, onGitHub);
     if (!target) return `missing file ${targetPath}`;
     if (!fragment || !target.endsWith(".html")) return null;
     return (await targetsOf(target)).has(fragment) ? null : `missing fragment #${fragment} in ${target}`;

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { checkLinks } from "../../scripts/check-links.mjs";
-import { SITE_URL } from "../../scripts/lib/site.mjs";
+import { REPOSITORY_URL, SITE_URL } from "../../scripts/lib/site.mjs";
 
 const roots = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
@@ -70,6 +70,15 @@ test("a link to the published site is checked against local files", async () => 
   assert.deepEqual(await errorsFor(`<a href="${SITE_URL}docs/target.html#rules">ok</a>`), []);
   const [error] = await errorsFor(`<a href="${SITE_URL}docs/gone.html">x</a>`);
   assert.match(error, /missing file docs\/gone\.html/);
+});
+
+test("a link to a file of this repository on GitHub is checked against local files", async () => {
+  const root = await siteWith({
+    "examples/rule/README.md": "# Rule",
+    "index.html": page(`<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> <a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`),
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);
 });
 
 test("external links are not checked", async () => {

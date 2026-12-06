@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // The practice page lets a reader try the rule "warn before posting an order without an address".
@@ -46,6 +47,26 @@ const DECISIONS = [
     check: "Сохранить черновик с адресом без предупреждения.",
   },
 ];
+
+// Rows of the README table (examples/order-address/cases.json) and the page controls they map to.
+const README_ROWS = JSON.parse(readFileSync(new URL("../../examples/order-address/cases.json", import.meta.url), "utf8")).cases;
+const PAGE_ACTIONS = {
+  "Провести": { action: "Провести заказ", answer: null },
+  "Провести, затем подтвердить": { action: "Провести заказ", answer: "Подтвердить проведение" },
+  "Провести, затем отменить": { action: "Провести заказ", answer: "Отменить проведение" },
+  "Записать черновик": { action: "Записать черновик", answer: null },
+};
+
+test("every row of the README table has a scenario on the page", () => {
+  for (const row of README_ROWS) {
+    const page = PAGE_ACTIONS[row.action];
+    expect(page, `no page action for "${row.action}"`).toBeDefined();
+    for (const address of row.address === "Любой" ? ["Пустой", "Заполнен"] : [row.address]) {
+      const covered = DECISIONS.some((d) => d.address === address && d.action === page.action && d.answer === page.answer);
+      expect(covered, `${address}, ${row.action}`).toBe(true);
+    }
+  }
+});
 
 test.describe("order without an address", () => {
   test.beforeEach(async ({ page }) => {

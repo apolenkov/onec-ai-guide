@@ -92,14 +92,14 @@ export async function checkDownloads(root = ROOT) {
   }
 
   const extractors = {
-    ".pdf": (file) => pdfText(file),
+    ".pdf": pdfText,
     ".docx": (file) => officeText(file, /^word\/document\.xml$/, "</w:p>"),
     ".pptx": (file) => officeText(file, /^ppt\/slides\/slide\d+\.xml$/, "</a:p>"),
   };
-  const downloadText = (file) => {
+  const rawText = (file) => {
     const extract = extractors[path.extname(file)];
     if (!extract) throw new Error(`no text extractor for ${file}`);
-    return normalizeText(extract(file));
+    return extract(file);
   };
 
   const errors = [];
@@ -115,7 +115,8 @@ export async function checkDownloads(root = ROOT) {
     }
     for (const download of edition.downloads) {
       covered.add(download);
-      const text = downloadText(download);
+      const raw = rawText(download);
+      const text = normalizeText(raw);
       for (const fact of edition.facts) {
         factChecks += 1;
         if (!containsFact(text, fact)) errors.push(`${download}: missing "${fact}" from ${edition.html[0]}`);
@@ -132,7 +133,7 @@ export async function checkDownloads(root = ROOT) {
           if (!printed.includes(squash(block.text))) differences.push(`not in the PDF: ${file}:${block.line} "${block.text.slice(0, 90)}"`);
         }
       }
-      for (const line of pdfText(download).split(/[\n\f]/)) {
+      for (const line of raw.split(/[\n\f]/)) {
         let printedLine = squash(line);
         const unnumbered = squash(line.trim().replace(LIST_NUMBER, ""));
         if (unnumbered !== printedLine && orderedItems.some((item) => item.startsWith(unnumbered))) printedLine = unnumbered;

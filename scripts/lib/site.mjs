@@ -3,6 +3,7 @@ import path from "node:path";
 
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide/";
+export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide/";
 
 const SKIPPED_DIRS = new Set([".git", "node_modules", "test-results", "playwright-report", "openspec"]);
 
