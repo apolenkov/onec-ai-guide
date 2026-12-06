@@ -29,7 +29,7 @@ When printed text changes, run `npm run print:pdf` and inspect the resulting pag
 |---|---|
 | `npm run lint` | Page scripts pass ESLint; every page passes html-validate |
 | `npm run test:unit` | The link and download checks reject broken links, changed dates and prices, and unprinted text; the README table matches `examples/order-address/cases.json` (`node:test`) |
-| `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves |
+| `npm run check:links` | Every internal link, image, fragment and legacy bookmark resolves; a fragment in a Markdown file must be one of its headings (as GitHub numbers them) or a line anchor like `#L10` |
 | `npm run check:downloads` | Every text block of the HTML is in its PDF, and every PDF line is in the HTML; DOCX and PPTX contain the listed dated facts and order rule |
 | `npm run test:e2e` | The order example, its no-JS fallback, the stage map, return routes, legacy fragments, 320 px layout and table access work in Chromium |
 | `npm run check` | All publication checks above; the OneScript and BSL Language Server checks run in a separate CI job |

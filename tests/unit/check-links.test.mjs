@@ -111,3 +111,25 @@ test("Markdown links are checked, code examples are not", async () => {
   assert.match(errors[0], /^README\.md:4 docs\/gone\.html/);
   assert.match(errors[1], /^README\.md:5 docs\/gone\.png/);
 });
+
+test("a fragment in a Markdown file is a heading as GitHub numbers it, or a line", async () => {
+  const guide = ["# Guide: AI in 1C", "[self](#guide-ai-in-1c)", "## Пример: заказ без адреса (1С)", "## Checks", "## Checks", "```sh", "# Not a heading", "```", "## Last ##"].join("\n");
+  const encoded = encodeURIComponent("пример-заказ-без-адреса-1с");
+  const fragments = ["пример-заказ-без-адреса-1с", encoded, "checks", "checks-1", "last", "L2", "L2-L5"];
+  const root = await siteWith({ "guide.md": guide, "README.md": fragments.map((fragment) => `[x](guide.md#${fragment})`).join("\n") });
+  assert.deepEqual((await checkLinks(root)).errors, []);
+});
+
+test("a renamed or invented Markdown heading is reported with its source line", async () => {
+  const guide = ["# Guide", "## New name", "```", "## In a fence", "```", "## Checks", "## Checks", "[self](#gone)"].join("\n");
+  const links = ["guide.md#old-name", "guide.md#in-a-fence", "guide.md#checks-2", "guide.md#New-name"];
+  const root = await siteWith({ "guide.md": guide, "README.md": links.map((link) => `[x](${link})`).join("\n") });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [
+    "README.md:1 guide.md#old-name\n  missing fragment #old-name in guide.md",
+    "README.md:2 guide.md#in-a-fence\n  missing fragment #in-a-fence in guide.md",
+    "README.md:3 guide.md#checks-2\n  missing fragment #checks-2 in guide.md",
+    "README.md:4 guide.md#New-name\n  missing fragment #New-name in guide.md",
+    "guide.md:8 #gone\n  missing fragment #gone in guide.md",
+  ]);
+});
