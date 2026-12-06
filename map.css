@@ -241,8 +241,6 @@ body.map-page {
 }
 
 .demo-field select:focus-visible,
-.demo-confirm:focus-visible,
-.demo-secondary:focus-visible,
 .step-actions a:focus-visible,
 .guide-steps a:focus-visible,
 .choice-card > summary:focus-visible,
@@ -355,8 +353,6 @@ body.map-page {
   line-height: 1.5;
 }
 
-.demo-confirm,
-.demo-secondary,
 .step-actions a {
   display: inline-flex;
   min-height: 43px;
@@ -372,35 +368,9 @@ body.map-page {
   cursor: pointer;
 }
 
-.demo-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.demo-secondary {
-  border-color: var(--map-green);
-  background: var(--map-white);
-  color: var(--map-deep);
-}
-
-.demo-secondary:hover {
-  background: #e3eadd;
-}
-
-
-.demo-confirm:hover,
 .step-actions a:hover {
   background: var(--map-deep);
   color: var(--map-white);
-}
-
-.demo-confirm:disabled {
-  border-color: #cbd2c7;
-  background: #e7e9e2;
-  color: #66716b;
-  cursor: not-allowed;
 }
 
 .demo-followups,
@@ -682,8 +652,6 @@ body.map-page {
     line-height: 1.35;
   }
 
-  .demo-confirm,
-  .demo-secondary,
   .step-actions a {
     min-height: 46px;
   }

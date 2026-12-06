@@ -22,7 +22,9 @@ function tableRows(markdown, header) {
 
 test("the README table and examples/order-address/cases.json list the same rows", async () => {
   const readme = await readFile(path.join(ROOT, "README.md"), "utf8");
-  const { cases } = JSON.parse(await readFile(path.join(ROOT, "examples/order-address/cases.json"), "utf8"));
+  const { policy, cases } = JSON.parse(await readFile(path.join(ROOT, "examples/order-address/cases.json"), "utf8"));
+  assert.equal(policy, "warning-only");
+  assert.ok(cases.every((row) => typeof row.warns === "boolean"), "Every row must declare a warning decision; none may be skipped");
   const rows = tableRows(readme, TABLE_START);
   assert.ok(rows, `README.md has no table starting with ${TABLE_START}`);
   assert.deepEqual(rows, cases.map((row) => [row.address, row.action, row.outcome]));

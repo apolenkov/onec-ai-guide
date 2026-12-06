@@ -17,6 +17,10 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **WHEN** a dated fact listed for a download changes in its HTML chapter but not in the PDF or DOCX, including a digit added in front of a price or a date
 - **THEN** the download check fails and names the file and the fact.
 
+#### Scenario: A download loses the agreed order rule
+- **WHEN** a current DOCX or PPTX download no longer contains the warning-only rule listed in its download facts
+- **THEN** the download check fails and names the missing rule and the file.
+
 #### Scenario: A sentence changes only in the HTML of a printed edition
 - **WHEN** a paragraph, list item, table cell or subheading of a chapter is added, changed or removed, its text does not repeat elsewhere in the printed part of the chapter, and its PDF is not reprinted
 - **THEN** the download check fails and names the PDF and the text that differs: the HTML file and line of text missing from the PDF, or the PDF line missing from the HTML.
@@ -25,23 +29,23 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
 - **THEN** the weekly link run fails and names the file and the link, and pull requests are not blocked.
 
-### Requirement: The briefing PDF can be reprinted
-The repository SHALL contain a command that prints `training/briefing.pdf` from `training/briefing.html` with the page's own print styles.
+### Requirement: The current PDFs can be reprinted
+The repository SHALL contain a command that prints `training/briefing.pdf` from `training/briefing.html` with the page's own print styles and prints `docs/decision.pdf` and `docs/operating-model.pdf` from their combined HTML chapter parts with a versioned guide print layout. The printed guides SHALL exclude chapter navigation and preserve the content blocks checked against the HTML.
 
-#### Scenario: The briefing text changes
-- **WHEN** the maintainer runs `npm run print:pdf` after editing the briefing
-- **THEN** `training/briefing.pdf` is printed from the edited page and the download check passes.
+#### Scenario: A current printed edition changes
+- **WHEN** the maintainer runs `npm run print:pdf` after editing the briefing or a printed guide chapter
+- **THEN** all three current PDFs are printed from the repository HTML and the download check passes.
 
 ### Requirement: The order example behaves as the guide describes
-The order example SHALL show a warning before posting an order without an address, post the order after confirmation, leave a new order unposted after cancellation, and save a draft without a warning. Without JavaScript the page SHALL show the same rules as text.
+The order example SHALL model three business cases: posting with an address without a warning, posting without an address with a warning and no additional user answer, and saving a draft without a warning. It SHALL NOT require confirmation or cancellation choices for the empty-address case. The page SHALL describe these as expected results of a teaching model, not as evidence that a document was posted on 1C. Without JavaScript the page SHALL show the same rules as text.
 
-#### Scenario: The manager cancels posting
-- **WHEN** the address is empty, the action is posting and the manager cancels
-- **THEN** the result says the order is not posted and the check asks to verify that no new movements exist.
+#### Scenario: The manager posts an order without an address
+- **WHEN** the address is empty and the action is posting
+- **THEN** the model shows the warning and the expected successful posting result without a further user decision, and asks the reader to verify the actual form and saved result on the platform.
 
 #### Scenario: A reader has JavaScript disabled
 - **WHEN** the practice page loads without JavaScript
-- **THEN** the controls stay hidden and the fallback paragraph describes all four outcomes.
+- **THEN** the controls stay hidden and the fallback paragraph describes all three business cases without a confirmation step.
 
 ### Requirement: Published routes keep working
 Legacy fragments on the landing page SHALL lead to their new pages. A chapter opened from a stage or a landing-page section SHALL offer a return link to the same place. Every page SHALL fit a 320 CSS pixel viewport without horizontal page scrolling.
