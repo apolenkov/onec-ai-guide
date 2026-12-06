@@ -1,13 +1,13 @@
 ## Context
 
-The site is static and has no build step. Pages are served from the root of `main`. Browser scripts are small classic scripts. The PDF editions are printed from the HTML in headless Chrome. The DOCX and PPTX editions are produced outside this repository and committed as published files.
+The site is static and has no build step. Pages are served from the root of `main`. Browser scripts are small classic scripts. The briefing PDF is printed from its HTML in headless Chrome. The guide PDFs, the DOCX and the PPTX editions use a separate document layout produced outside this repository; all of them are committed as published files.
 
 ## Decisions
 
 - **Node scripts with unit tests for static checks.** Link, fragment and download checks are plain Node scripts, so they run the same locally and in CI. HTML is read with parse5, which follows the HTML standard, so comments, entities and attribute positions are handled as in a browser. Each check has `node:test` cases for the edits it must reject.
 - **Playwright for behaviour.** The order example, the stage map, legacy fragments and return routes depend on DOM events and URLs. They are tested in Chromium against a local static server, not through a copy of the logic.
 - **Decision table for the order example.** Each address and manager action pair has one expected outcome. The test asserts the outcome text, the visible buttons and the posted state, so swapping confirm and cancel fails.
-- **Full text for printed editions, facts for the rest.** A PDF is printed from its HTML, so the check runs both ways: every paragraph, list item, table cell and subheading of the HTML must appear in the PDF text, and every line of the PDF must appear in the HTML text, so text removed from the HTML is caught as well as text added. Only chapter navigation is left out, and ordered-list numbers, which CSS counters draw in print, are ignored. DOCX and PPTX are laid out separately, so each lists the dated facts it must share with the HTML: prices, limits and dates. A fact matches only as a whole, so "4 декабря" does not match inside "14 декабря".
+- **Full text for printed editions, facts for the rest.** A PDF carries the same text as its HTML, so the check runs both ways: every paragraph, list item, table cell and subheading of the HTML must appear in the PDF text, and every line of the PDF must appear in the HTML text, so text removed from the HTML is caught as well as text added. Only chapter navigation is left out, and ordered-list numbers, which CSS counters draw in print, are ignored. DOCX and PPTX are laid out separately, so each lists the dated facts it must share with the HTML: prices, limits and dates. A fact matches only as a whole, so "4 декабря" does not match inside "14 декабря".
 - **Internal links block, external links do not.** Internal files and fragments are deterministic. External sites are checked on demand with `lychee` (command in `CONTRIBUTING.md`), so a third-party outage cannot block a pull request.
 - **Pinned actions and read-only token.** Workflow actions are pinned by commit SHA and the job token can only read contents.
 

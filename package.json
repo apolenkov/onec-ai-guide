@@ -12,6 +12,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:downloads": "node scripts/check-downloads.mjs",
     "test:e2e": "playwright test",
+    "print:pdf": "node scripts/print-pdf.mjs",
     "check": "npm run lint && npm run test:unit && npm run check:links && npm run check:downloads && npm run test:e2e"
   },
   "devDependencies": {
