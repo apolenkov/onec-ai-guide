@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Fails when an internal link, image or legacy bookmark points to a missing file or fragment.
-// A fragment in an HTML file is an id or <a name>; in a Markdown file, a heading or a line (#L10).
+// A fragment in an HTML file is an id or <a name>; in a Markdown file, a heading or a line of its source view (?plain=1#L10).
 // Links to the published site and to files of this repository on GitHub are checked against the
 // local files of the same path.
 // External links are not checked here; see CONTRIBUTING.md.
@@ -36,10 +36,12 @@ const LINE_ANCHOR = /^L\d+(?:-L\d+)?$/;
 /** The anchor GitHub makes from the text of a heading: lower case, punctuation removed, spaces to hyphens. */
 function headingSlug(heading) {
   return heading
+    .replace(/`([^`]+)`/g, (span, code) => code.replace(/[<>]/g, ""))
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&[a-z]+;|&#\d+;/gi, (entity) => decodeEntities(entity))
+    .replace(/<(https?:\/\/[^>\s]+)>/gi, "$1")
+    .replace(/<\/?[a-z][^>]*>/gi, "")
+    .replace(/&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi, (entity) => decodeEntities(entity))
     .replace(/[`*~]/g, "")
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, "")
@@ -138,7 +140,7 @@ export async function checkLinks(root = ROOT) {
     let base = new URL(file, BASE);
     const repositoryFiles = REPOSITORY_FILES.find((prefix) => raw.startsWith(prefix));
     if (repositoryFiles) {
-      // GitHub lists any directory and scrolls to a line anchor (#L2) in any file, so only the path is checked.
+      // GitHub lists any directory, and a line anchor (#L2) of a source view is not a heading, so only the path is checked.
       const { pathname } = new URL(raw.slice(repositoryFiles.length), BASE);
       const repositoryPath = decode(pathname);
       if (repositoryPath === null) return "malformed percent-encoding";

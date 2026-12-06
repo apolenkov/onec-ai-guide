@@ -13,7 +13,7 @@ function problems(config, ecosystems) {
   return ecosystems.flatMap((ecosystem) => {
     const entry = entries.find((block) => new RegExp(`^\\s*(?:- )?package-ecosystem:\\s*["']?${ecosystem}["']?\\s*$`, "m").test(block));
     if (!entry) return [`${ecosystem}: no entry`];
-    return [/^\s+interval: monthly$/m.test(entry) ? null : `${ecosystem}: not monthly`, /^( +)groups:\n\1 +\S/m.test(entry) ? null : `${ecosystem}: not grouped`].filter(Boolean);
+    return [/^\s+interval:\s*["']?monthly["']?\s*$/m.test(entry) ? null : `${ecosystem}: not monthly`, /^( +)groups:\n\1 +\S/m.test(entry) ? null : `${ecosystem}: not grouped`].filter(Boolean);
   });
 }
 

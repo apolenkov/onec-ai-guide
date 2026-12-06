@@ -130,10 +130,18 @@ test("a fragment in a Markdown file is a heading as GitHub numbers it, or a line
     "```",
     "````",
     "## After",
+    "```",
+    "```js",
+    "# Inside a plain fence",
+    "```",
+    "## See <https://example.com>",
+    "## Use `a<b>` here",
+    "## A&#x26;B",
+    "## Past the fence",
   ].join("\n");
   const encoded = encodeURIComponent("пример-заказ-без-адреса-1с");
   // A line anchor works only in the source view; the rendered file does not scroll to it.
-  const fragments = ["пример-заказ-без-адреса-1с", encoded, "checks", "checks-1", "last", "qa-on-github", "after"];
+  const fragments = ["пример-заказ-без-адреса-1с", encoded, "checks", "checks-1", "last", "qa-on-github", "after", "see-httpsexamplecom", "use-ab-here", "ab", "past-the-fence"];
   fragments.push("?plain=1#L2", "?plain=1#L2-L5");
   const links = fragments.map((fragment) => (fragment.startsWith("?") ? `guide.md${fragment}` : `guide.md#${fragment}`));
   const root = await siteWith({ "guide.md": guide, "README.md": links.map((link) => `[x](${link})`).join("\n") });
@@ -141,8 +149,8 @@ test("a fragment in a Markdown file is a heading as GitHub numbers it, or a line
 });
 
 test("a renamed or invented Markdown heading is reported with its source line", async () => {
-  const guide = ["# Guide", "## New name", "```", "## In a fence", "```", "## Checks", "## Checks", "[self](#gone)", "````", "```js", "# Inside", "```", "````"].join("\n");
-  const links = ["guide.md#old-name", "guide.md#in-a-fence", "guide.md#checks-2", "guide.md#New-name", "guide.md#L2", "guide.md#inside"];
+  const guide = ["# Guide", "## New name", "```", "## In a fence", "```", "## Checks", "## Checks", "[self](#gone)", "````", "```js", "# Inside", "```", "````", "```", "```js", "# Inside a plain fence", "```"].join("\n");
+  const links = ["guide.md#old-name", "guide.md#in-a-fence", "guide.md#checks-2", "guide.md#New-name", "guide.md#L2", "guide.md#inside", "guide.md#inside-a-plain-fence"];
   const root = await siteWith({ "guide.md": guide, "README.md": links.map((link) => `[x](${link})`).join("\n") });
   const { errors } = await checkLinks(root);
   assert.deepEqual(errors, [
@@ -152,6 +160,7 @@ test("a renamed or invented Markdown heading is reported with its source line", 
     "README.md:4 guide.md#New-name\n  missing fragment #New-name in guide.md",
     "README.md:5 guide.md#L2\n  missing fragment #L2 in guide.md",
     "README.md:6 guide.md#inside\n  missing fragment #inside in guide.md",
+    "README.md:7 guide.md#inside-a-plain-fence\n  missing fragment #inside-a-plain-fence in guide.md",
     "guide.md:8 #gone\n  missing fragment #gone in guide.md",
   ]);
 });
