@@ -3,7 +3,9 @@ This repository is licensed in two parts.
 1. Code: the MIT License, the full text is below. It covers every file with
    the extension .bsl, .os, .js or .mjs: the 1C order rule and its OneScript
    test (examples/), the browser scripts of the pages, the publication checks
-   (scripts/), the tests (tests/) and the tool configuration files.
+   (scripts/), the tests (tests/) and the tool configuration files that have one of
+   these extensions. Other configuration files, such as package.json, stay
+   under part 2.
 
 2. Text and everything else: Creative Commons Attribution 4.0 International.
    The full legal text is in the file LICENSE-CC-BY-4.0. It covers the guide

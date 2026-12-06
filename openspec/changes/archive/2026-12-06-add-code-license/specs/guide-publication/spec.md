@@ -5,4 +5,4 @@ The repository SHALL state in `LICENSE` and in the README which license applies 
 
 #### Scenario: A reader wants to reuse a script or a passage
 - **WHEN** the reader opens the README license section or `LICENSE`
-- **THEN** they can tell from the file extension which license applies and find the full text of that license in `LICENSE`.
+- **THEN** they can tell from the file extension which license applies, and find the MIT text in `LICENSE` and the CC BY 4.0 text in `LICENSE-CC-BY-4.0`.
