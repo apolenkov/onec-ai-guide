@@ -1,0 +1,35 @@
+{
+  "description": "Rows of the README table «Ожидаемый результат». asks: what НужноПодтверждение returns; null when the form, not the function, decides the row.",
+  "cases": [
+    {
+      "address": "Заполнен",
+      "action": "Провести",
+      "outcome": "Проводит заказ без предупреждения",
+      "asks": false
+    },
+    {
+      "address": "Пустой",
+      "action": "Провести",
+      "outcome": "Предупреждает и ждет ответа",
+      "asks": true
+    },
+    {
+      "address": "Пустой",
+      "action": "Провести, затем подтвердить",
+      "outcome": "Проводит заказ",
+      "asks": false
+    },
+    {
+      "address": "Пустой",
+      "action": "Провести, затем отменить",
+      "outcome": "Заказ остается непроведенным, новых движений нет",
+      "asks": null
+    },
+    {
+      "address": "Любой",
+      "action": "Записать черновик",
+      "outcome": "Сохраняет черновик без предупреждения",
+      "asks": false
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { checkLinks } from "../../scripts/check-links.mjs";
-import { SITE_URL } from "../../scripts/lib/site.mjs";
+import { REPOSITORY_URL, SITE_URL, listFiles, toPosix } from "../../scripts/lib/site.mjs";
 
 const roots = [];
 after(() => Promise.all(roots.map((root) => rm(root, { recursive: true, force: true }))));
@@ -47,6 +47,11 @@ test("a missing file is reported with its source line", async () => {
   assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file docs\/gone\.html$/);
 });
 
+test("a link inside <noscript> is checked", async () => {
+  const [error] = await errorsFor('<noscript><a href="docs/gone.html">x</a></noscript>');
+  assert.match(error, /^index\.html:2 docs\/gone\.html\n {2}missing file/);
+});
+
 test("a link inside an HTML comment is ignored", async () => {
   assert.deepEqual(await errorsFor('<!-- <a href="docs/gone.html">x</a> -->'), []);
 });
@@ -67,8 +72,25 @@ test("a link to the published site is checked against local files", async () => 
   assert.match(error, /missing file docs\/gone\.html/);
 });
 
-test("external links are not checked", async () => {
-  assert.deepEqual(await errorsFor('<a href="https://example.com/gone">x</a>'), []);
+test("a link to a file of this repository on GitHub is checked against local files", async () => {
+  const root = await siteWith({
+    "examples/rule/README.md": "# Rule",
+    "tests/one.mjs": "",
+    "index.html": page(`<a href="${REPOSITORY_URL}tree/main/examples/rule">ok</a> <a href="${REPOSITORY_URL}tree/main/tests">dir</a> <a href="${REPOSITORY_URL}blob/main/index.html#L2">line</a> <a href="${REPOSITORY_URL}blob/main/examples/gone.os">x</a>`),
+  });
+  const { errors } = await checkLinks(root);
+  assert.deepEqual(errors, [`index.html:2 ${REPOSITORY_URL}blob/main/examples/gone.os\n  missing file examples/gone.os`]);
+});
+
+test("paths use / on every system", async () => {
+  assert.equal(toPosix("docs\\decision.pdf", "\\"), "docs/decision.pdf");
+  const root = await siteWith({ "docs/a.html": page("<p>a</p>"), "index.html": page("<p>i</p>") });
+  assert.deepEqual(await listFiles([".html"], root), ["docs/a.html", "index.html"]);
+});
+
+test("external links are not checked and not counted as checked", async () => {
+  const root = await siteWith({ "index.html": page('<a href="https://example.com/gone">x</a> <a href="mailto:a@example.com">m</a> <a href="#top">t</a><span id="top"></span>') });
+  assert.deepEqual(await checkLinks(root), { errors: [], checked: 1, external: 2, files: 1 });
 });
 
 test("a Markdown link to a directory opens its README.md, an HTML link does not", async () => {

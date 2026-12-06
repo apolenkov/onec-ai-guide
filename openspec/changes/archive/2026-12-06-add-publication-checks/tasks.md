@@ -7,6 +7,8 @@
 - [x] 1.5 Test the order example, its fallback, the stage map, legacy fragments, return routes and narrow screens in Chromium (proved by `npm run test:e2e`).
 - [x] 1.6 Run all checks on pull requests and `main` with pinned actions (proved by a green run on the pull request).
 - [x] 1.7 Unit-test the link and download checks with the edits they must reject (proved by `npm run test:unit`).
+- [x] 1.8 Report broken external links weekly without blocking pull requests (proved by a green run of `.github/workflows/links.yml` on the pull request).
+- [x] 1.9 Reprint the briefing PDF from its HTML (proved by `npm run print:pdf` giving the published page count and text).
 
 ## 2. Reader entry points
 

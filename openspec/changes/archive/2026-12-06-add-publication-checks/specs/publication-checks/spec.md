@@ -12,8 +12,19 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **THEN** the download check fails and names the file and the fact.
 
 #### Scenario: A sentence changes only in the HTML of a printed edition
-- **WHEN** a paragraph, list item, table cell or subheading of a chapter changes and its PDF is not reprinted
-- **THEN** the download check fails and names the PDF, the HTML file and line, and the missing text.
+- **WHEN** a paragraph, list item, table cell or subheading of a chapter is added, changed or removed, its text does not repeat elsewhere in the printed part of the chapter, and its PDF is not reprinted
+- **THEN** the download check fails and names the PDF and the text that differs: the HTML file and line of text missing from the PDF, or the PDF line missing from the HTML.
+
+#### Scenario: An external source stops answering
+- **WHEN** an external page linked from an HTML page or the README stops answering, and it is not on astra.ru or code.1c.ai
+- **THEN** the weekly link run fails and names the file and the link, and pull requests are not blocked.
+
+### Requirement: The briefing PDF can be reprinted
+The repository SHALL contain a command that prints `training/briefing.pdf` from `training/briefing.html` with the page's own print styles.
+
+#### Scenario: The briefing text changes
+- **WHEN** the maintainer runs `npm run print:pdf` after editing the briefing
+- **THEN** `training/briefing.pdf` is printed from the edited page and the download check passes.
 
 ### Requirement: The order example behaves as the guide describes
 The order example SHALL show a warning before posting an order without an address, post the order after confirmation, leave a new order unposted after cancellation, and save a draft without a warning. Without JavaScript the page SHALL show the same rules as text.

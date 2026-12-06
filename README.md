@@ -1,5 +1,7 @@
 # ИИ в разработке 1С
 
+*A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english).*
+
 [![CI](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml)
 
 Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
@@ -22,10 +24,10 @@
 | Пустой | Провести, затем отменить | Заказ остается непроведенным, новых движений нет |
 | Любой | Записать черновик | Сохраняет черновик без предупреждения |
 
-Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Таблицу проверяют два теста:
+Если ИИ предложит запретить проведение без адреса, это покажет строка «Пустой, провести, затем подтвердить»: заказ останется непроведенным. Строки таблицы повторены в [`examples/order-address/cases.json`](examples/order-address/cases.json), модульный тест сверяет файл с README. С этими строками работают два теста:
 
-- правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет его тест в OneScript и проверяет код в BSL Language Server;
-- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): тест `tests/e2e/order-example.spec.mjs` в Playwright.
+- правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет его тест в OneScript, который проверяет ответ функции в каждой строке, кроме отмены (ее решает форма), и проверяет код в BSL Language Server;
+- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): тест `tests/e2e/order-example.spec.mjs` в Playwright проверяет, что у каждой строки есть сценарий на странице. Текст результата на странице задан в тесте отдельно и с таблицей не сверяется.
 
 ![Карта разработки 1С с ИИ и пример проверки заказа без адреса](docs/media/demo.gif)
 

@@ -4,7 +4,7 @@
 
 Use the review rules from the default branch. Mark a finding `Pre-existing` if the issue was already present in the base revision before the change.
 
-Assign a reviewer in a fresh context, separate from the author. Have Claude review work by other agents. For work by Claude, use Codex if it is permitted to access the data; otherwise use a fresh Claude context.
+Assign a reviewer in a fresh context, separate from the author. Before merge, a model-authored change is reviewed by a model from a different family.
 The reviewer reports findings and the author makes corrections. On a follow-up review, examine the diff since the last reviewed revision.
 Allow at most three review rounds. After the third unsuccessful attempt to fix a finding, stop and ask the owner.
 
@@ -16,4 +16,4 @@ For each finding, give its severity (`blocker`, `major`, `minor`, or `nit`), `fi
 
 ## Project checks
 
-Run `npm run check`; it is the same gate as CI. Open the changed page with `npm run serve` and follow its navigation to the next chapter and back. When a dated fact changes, check that the HTML, the downloads and `scripts/download-facts.json` change together.
+Run `npm run check`; it runs every CI check except the 1C job. When `examples/order-address/` changes, also run `oscript examples/order-address/test.os`. Open the changed page with `npm run serve` and follow its navigation to the next chapter and back. When a dated fact changes, check that the HTML, the downloads and `scripts/download-facts.json` change together.
