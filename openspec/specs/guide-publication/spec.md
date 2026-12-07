@@ -43,7 +43,7 @@ The guide SHALL preserve stable URLs and bookmarks, make the two primary landing
 - **THEN** the whole page fits, focus remains visible, chapter links retain context, and a wide table can be scrolled independently.
 
 ### Requirement: Stated license scope
-The repository SHALL state in `LICENSE` and in the README which license applies to which files: HTML pages, Markdown documents, the PDF, DOCX and PPTX downloads, images and CSV templates, and the data files `scripts/download-facts.json` and `examples/order-address/cases.json`, under CC BY 4.0, and every other file under the MIT License, except the two license texts `LICENSE` and `LICENSE-CC-BY-4.0`. `LICENSE` SHALL hold this scope and the MIT text; the CC BY 4.0 text SHALL be in `LICENSE-CC-BY-4.0`.
+`LICENSE` and the README SHALL state which license applies to which files: HTML pages, Markdown documents, the PDF, DOCX and PPTX downloads, images and CSV templates, and the data files `scripts/download-facts.json` and `examples/order-address/cases.json`, under CC BY 4.0, and every other file under the MIT License, except the two license texts `LICENSE` and `LICENSE-CC-BY-4.0`. `LICENSE` SHALL hold this scope and the MIT text; the CC BY 4.0 text SHALL be in `LICENSE-CC-BY-4.0`.
 
 #### Scenario: A reader wants to reuse a script or a passage
 - **WHEN** the reader opens the README license section or `LICENSE`
