@@ -4,9 +4,9 @@ The repository carries one license, CC BY 4.0, which covers only the text. It al
 
 ## What Changes
 
-- `LICENSE` states the two parts and gives the MIT text for the code; `LICENSE` and `LICENSE-CC-BY-4.0` are the license texts themselves and fall under neither part. The CC BY 4.0 legal text moves unchanged to `LICENSE-CC-BY-4.0`: a commit hook of the repository stops a file that grows past 20 000 bytes, and both texts in one file came to more than that.
+- `LICENSE` states the two parts and gives the MIT text for the code; `LICENSE` and `LICENSE-CC-BY-4.0` are the license texts themselves and fall under neither part. The CC BY 4.0 legal text moves unchanged to `LICENSE-CC-BY-4.0`, so that each license text has its own file.
 - The README license section says the same and lists the file types and the two data files of each part.
-- The English summary in the README gets one sentence with the same split.
+- The English summary in the README gets two short sentences with the same split.
 
 ## Out of scope
 
