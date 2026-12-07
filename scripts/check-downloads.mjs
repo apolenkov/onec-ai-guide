@@ -11,10 +11,9 @@ import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { attribute, elements, nodeText, parseDocument } from "./lib/html.mjs";
-import { ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.mjs";
+import { NAVIGATION_CLASSES, ROOT, decodeEntities, listFiles, normalizeText } from "./lib/site.mjs";
 
-// Chapter navigation is on the page but not in the printed edition.
-const NAVIGATION = new Set(["chapter-context", "chapter-start", "chapter-continue", "part-navigation", "topic-neighbors"]);
+const NAVIGATION = new Set(NAVIGATION_CLASSES);
 const SKIPPED = new Set(["script", "style", "template", "noscript", "nav", "header", "footer"]);
 // h1 is left out: in a continuation part it repeats the chapter title with a part marker.
 const BLOCKS = new Set(["p", "li", "td", "th", "dt", "dd", "h2", "h3", "h4", "h5", "h6", "figcaption", "blockquote"]);

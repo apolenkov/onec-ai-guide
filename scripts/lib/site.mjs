@@ -5,6 +5,13 @@ export const ROOT = path.resolve(import.meta.dirname, "..", "..");
 export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide/";
 export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide/";
 
+// Chapter navigation is on the page but not in the printed edition. The download check and the
+// PDF printing both read this list, so they cannot disagree about which navigation is left out.
+export const NAVIGATION_CLASSES = ["chapter-context", "chapter-start", "chapter-continue", "part-navigation", "topic-neighbors"];
+
+/** The elements removed from an article before it is printed: scripts, styles, navigation, hidden parts. */
+export const PRINT_EXCLUDED_SELECTOR = ["script", "style", "nav", ...NAVIGATION_CLASSES.map((name) => `.${name}`), "[hidden]"].join(", ");
+
 const SKIPPED_DIRS = new Set([".git", "node_modules", "test-results", "playwright-report", "openspec"]);
 
 /** A relative path with "/" as the separator, whatever the system uses. */
