@@ -13,6 +13,10 @@ Every pull request and every push to `main` SHALL run script lint, HTML validati
 - **WHEN** a pull request removes an id that another page links to
 - **THEN** the link check fails and names the source file and the missing fragment.
 
+#### Scenario: A change renames a heading that a Markdown link points to
+- **WHEN** a pull request renames or removes a heading of a Markdown file while a relative link in the same or another Markdown file points to its fragment
+- **THEN** the link check fails and names the source file, the line and the missing fragment.
+
 #### Scenario: A price changes only in the HTML
 - **WHEN** a dated fact listed for a download changes in its HTML chapter but not in the PDF or DOCX, including a digit added in front of a price or a date
 - **THEN** the download check fails and names the file and the fact.
@@ -64,3 +68,14 @@ The README SHALL start with the order example as request, agreed rule and expect
 #### Scenario: A reviewer reads the README without opening the site
 - **WHEN** a reviewer reads the first screen of the README
 - **THEN** they can state what the example checks and which command verifies it.
+
+### Requirement: Pinned dependencies are refreshed by reviewable pull requests
+The repository SHALL configure Dependabot version updates for GitHub Actions and for npm in `.github/dependabot.yml`, monthly and grouped per ecosystem, so that pinned action commits and exact package versions do not go stale unnoticed. Each update SHALL arrive as a pull request that runs the same checks as any other.
+
+#### Scenario: A pinned action or package has a new release
+- **WHEN** a new release of a pinned GitHub Action or npm package appears
+- **THEN** Dependabot proposes one grouped pull request for its ecosystem within the month, and the ordinary checks run on it.
+
+#### Scenario: A new ecosystem is pinned without an updater
+- **WHEN** the repository has workflow files or an npm lockfile but `.github/dependabot.yml` lacks the matching ecosystem, or its entry is not monthly and grouped
+- **THEN** the unit tests fail and name the ecosystem.
