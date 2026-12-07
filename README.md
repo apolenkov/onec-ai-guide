@@ -44,6 +44,8 @@
 
 A public guide, in Russian, for teams that build on 1C:Enterprise. It maps where AI assistants help across the delivery lifecycle (requirements, design, code, review, tests, delivery, support), how to choose a tool when source code and data access are restricted, and how to measure the result. The site is static HTML published with GitHub Pages. Every pull request runs script lint, HTML validation, unit tests of the checks, internal link and anchor checks, a comparison of each PDF with the full text of its HTML and of DOCX and PPTX with listed dated facts, and Playwright scenarios for the interactive order example and navigation. The order rule is also written in the 1C language in `examples/order-address/`: CI runs its test with OneScript and checks the code with BSL Language Server. The code and build files are MIT-licensed. The text, downloads and two JSON files with data of the guide are CC BY 4.0 (see `LICENSE` and `LICENSE-CC-BY-4.0`).
 
+Apart from the initial commit, every change reaches `main` through a pull request that the maintainer merges. CI runs on each pull request, and [REVIEW.md](REVIEW.md) sets the review rules. See "Как сделан проект".
+
 ## Проверить локально
 
 Нужны Node.js 26, а для сверки скачиваемых файлов еще `pdftotext` (poppler) и `unzip`.
@@ -72,6 +74,26 @@ openspec/                                   требования к издани
 ```
 
 Как вносить правки: [CONTRIBUTING.md](CONTRIBUTING.md). Сообщить об уязвимости: [SECURITY.md](SECURITY.md).
+
+## Как сделан проект
+
+На коммите `07e3d8b` (2026-12-06) все коммиты в `main`, кроме начального, пришли через pull request. Слито 19 PR, каждый слил аккаунт `apolenkov`. [CONTRIBUTING.md](CONTRIBUTING.md) требует сначала описать новое требование как OpenSpec change в `openspec/changes/` и архивировать его в PR, который его закрывает. В `openspec/specs/` сейчас три спецификации.
+
+Тексты, проверки и тесты готовят в том числе ИИ-агенты. На том же коммите три из 38 коммитов в `main` несут трейлер `Co-Authored-By: Claude`: `2a7e5a4` (2026-11-28), `595f9b3` и `bbea092` (оба 2026-12-06). Сообщение слитого PR #17 содержит 32 такие строки. Первый такой коммит датирован 2026-11-28, поэтому по истории git нельзя сказать, как написаны остальные 35.
+
+С PR #17 (`bbea092`, 2026-12-06) CI запускается на каждом pull request. Он проверяет скрипты и HTML, ссылки и якоря, сверяет PDF, DOCX и PPTX с HTML, проверяет правило заказа на 1С и прогоняет сценарии в браузере.
+
+[REVIEW.md](REVIEW.md) (PR #13, 2026-12-02) требует ревью в свежем контексте, отдельного от автора. С PR #19 (2026-12-06) в нем записано, что правку, которую написала модель, до слияния проверяет модель другого семейства. Замечания пишет ревьюер, исправляет автор.
+
+Решения записаны в `design.md` архивных OpenSpec changes:
+
+- [заказ с пустым адресом](openspec/changes/archive/2026-12-06-align-order-warning-only/design.md): 1С показывает предупреждение и проводит заказ без подтверждения, функция решения не принимает флаг подтверждения;
+- [проверки публикации](openspec/changes/archive/2026-12-06-add-publication-checks/design.md): внутренние ссылки блокируют PR, внешние проверяет `lychee` раз в неделю и перед выпуском, чтобы сбой чужого сайта не останавливал PR;
+- [правило заказа на языке 1С](openspec/changes/archive/2026-12-06-add-onec-order-rule/design.md): тест идет на OneScript без платформы 1С, выпуск закреплен и проверяется по SHA-256.
+
+Границы проверок: OneScript и BSL Language Server проверяют функцию решения и код 1С, но не запускают форму документа и не доказывают проведение заказа на платформе 1С.
+
+Как ведутся открытые репозитории вместе с кодирующими агентами, рассказано на странице [Как я веду open source](https://apolenkov.github.io/open-source/).
 
 ## Лицензия
 
