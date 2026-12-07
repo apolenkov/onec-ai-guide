@@ -29,7 +29,7 @@ A reviewer in a fresh context, separate from the authors, returned **APPROVE wit
 
 ### Review by a different family, after the merge
 
-On 6 December 2026 a fresh-context Claude Opus 5.5 reviewed the merged commit `07e3d8b` and returned **PASS** with no blocker and no major finding. It ran the lint, the unit tests, the link and download checks and the 46 browser scenarios, and tried seven deliberate breaks of the rule and its texts. The tests caught six. The seventh, a native `window.confirm` dialog whose answer changes nothing, was not caught: `tests/e2e/order-example.spec.mjs` looks for buttons only (not changed here). The numbers in the table above matched its own run. Its other point was this record's sentence on the review families, corrected above.
+On 6 December 2026 a fresh-context Claude Opus 5.5 reviewed the merged commit `07e3d8b` and returned **PASS** with no blocker and no major finding. It ran the lint, the unit tests, the link and download checks and the 46 browser scenarios, and tried seven deliberate breaks of the rule and its texts. The tests caught six. The seventh, a native `window.confirm` dialog whose answer changes nothing, was not caught: `tests/e2e/order-example.spec.mjs` looks for buttons only (not changed here). For the checks it ran, the numbers in the table above matched its own run. Its other point was this record's sentence on the review families, corrected above.
 
 ## Platform acceptance still to perform
 
