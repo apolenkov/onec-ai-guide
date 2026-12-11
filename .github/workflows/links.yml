@@ -1,8 +1,8 @@
 name: External links
 
-# Sources change without notice, so external links are checked weekly and on demand. The run is a
-# report, not a merge gate: some Russian sites block or slow down CI runners. It also runs on a pull
-# request that changes this workflow.
+# Sources change without notice, so external links are checked weekly and on demand. The scheduled run is
+# a report: some Russian sites block or slow down CI runners. A pull request that changes this workflow
+# reports broken links without failing, because the -site addresses answer only after the rename.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -27,11 +27,12 @@ jobs:
       - name: Check external links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          # astra.ru and code.1c.ai time out or refuse connections from GitHub runners on some runs;
-          # their links are checked locally before a release. Links to files of this repository are
-          # checked against the local files by npm run check:links.
+          # A pull request runs before the rename, when the -site addresses do not answer yet; the
+          # scheduled run is the report. astra.ru and code.1c.ai time out or refuse connections from
+          # GitHub runners on some runs; their links are checked locally before a release. Links to
+          # files of this repository are checked against the local files by npm run check:links.
+          fail: ${{ github.event_name != 'pull_request' }}
           args: >-
             --no-progress --max-retries 3 --timeout 30
             --exclude '^https://astra\.ru/' --exclude '^https://code\.1c\.ai/'
-            --exclude '^https://github\.com/apolenkov/onec-ai-guide/(blob|tree)/main/'
             './**/*.html' README.md
