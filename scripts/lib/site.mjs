@@ -2,8 +2,8 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 
 export const ROOT = path.resolve(import.meta.dirname, "..", "..");
-export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide/";
-export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide/";
+export const SITE_URL = "https://apolenkov.github.io/onec-ai-guide-site/";
+export const REPOSITORY_URL = "https://github.com/apolenkov/onec-ai-guide-site/";
 
 // Chapter navigation is on the page but not in the printed edition. The download check and the
 // PDF printing both read this list, so they cannot disagree about which navigation is left out.

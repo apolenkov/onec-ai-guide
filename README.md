@@ -2,11 +2,11 @@
 
 *A public guide in Russian on AI in 1C:Enterprise development. CI checks its links, downloads and examples, and one of its business rules is written and tested in the 1C language. [English summary](#in-english).*
 
-[![CI](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide/actions/workflows/ci.yml)
+[![CI](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml/badge.svg)](https://github.com/apolenkov/onec-ai-guide-site/actions/workflows/ci.yml)
 
 Открытое руководство для команд 1С: где ИИ помогает на пути задачи от заявки до сопровождения, как выбрать инструмент при ограничениях на данные и как проверить результат. Темы: 1С:Напарник, EDT и Конфигуратор, хранилище и Git, BSL Language Server, YAxUnit и Vanessa Automation, выпуск и восстановление базы, метрики.
 
-**Сайт:** [https://apolenkov.github.io/onec-ai-guide/](https://apolenkov.github.io/onec-ai-guide/)
+**Сайт:** [https://apolenkov.github.io/onec-ai-guide-site/](https://apolenkov.github.io/onec-ai-guide-site/)
 
 ## Пример: заказ без адреса доставки
 
@@ -27,7 +27,7 @@
 Если ИИ предложит обязательное подтверждение или запрет только из-за пустого адреса, это нарушит строку «Пустой, провести». Строки таблицы и политика `warning-only` записаны в [`examples/order-address/cases.json`](examples/order-address/cases.json); модульный тест сверяет файл с README. С этими строками работают два теста:
 
 - правило на языке 1С в [`examples/order-address/`](examples/order-address/): CI выполняет OneScript-тест всех трех строк (шесть наборов входных данных, без пропусков) и статический анализ трех файлов в BSL Language Server;
-- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide/practice.html#experience): Playwright сверяет видимый результат и наличие предупреждения с таблицей, проверяет отсутствие кнопок подтверждения и ту же логику без JavaScript.
+- учебный пример на [странице практики](https://apolenkov.github.io/onec-ai-guide-site/practice.html#experience): Playwright сверяет видимый результат и наличие предупреждения с таблицей, проверяет отсутствие кнопок подтверждения и ту же логику без JavaScript.
 
 **Что этими проверками не доказано.** OneScript выполняет только функцию `НужноПредупреждение`, Playwright — браузерную модель. Форма, сообщение, запись, проведение и движения на платформе 1С здесь не выполняются. Для них нужен отдельный протокол на конкретной конфигурации. Имена метаданных в BSL иллюстративные; проведение из списка, программный вызов, обмен и команда «Провести и закрыть» требуют отдельной приёмки, если включены в задачу.
 
@@ -35,10 +35,10 @@
 
 ## С чего начать
 
-- [Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide/journey.html): семь этапов от требований до сопровождения.
-- [Как выбрать подход](https://apolenkov.github.io/onec-ai-guide/docs/decision.html): какие сведения собрать и как сравнить варианты.
-- [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide/docs/team-patterns.html): хранилище или Git, ревью, проверки.
-- [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide/docs/evidence.html): опубликованные замеры и чем они ограничены.
+- [Карта этапов разработки](https://apolenkov.github.io/onec-ai-guide-site/journey.html): семь этапов от требований до сопровождения.
+- [Как выбрать подход](https://apolenkov.github.io/onec-ai-guide-site/docs/decision.html): какие сведения собрать и как сравнить варианты.
+- [Как организовать разработку 1С с ИИ](https://apolenkov.github.io/onec-ai-guide-site/docs/team-patterns.html): хранилище или Git, ревью, проверки.
+- [Кейсы и ограничения](https://apolenkov.github.io/onec-ai-guide-site/docs/evidence.html): опубликованные замеры и чем они ограничены.
 
 ## In English
 
@@ -93,7 +93,7 @@ openspec/                                   требования к издани
 
 Границы проверок: OneScript и BSL Language Server проверяют функцию решения и код 1С, но не запускают форму документа и не доказывают проведение заказа на платформе 1С.
 
-Как ведутся открытые репозитории вместе с кодирующими агентами, рассказано на странице [Как я веду open source](https://apolenkov.github.io/open-source/).
+Как ведутся открытые репозитории вместе с кодирующими агентами, рассказано на странице [Как я веду open source](https://apolenkov.github.io/portfolio-site/open-source/).
 
 ## Лицензия
 

@@ -13,7 +13,7 @@ Reports that matter here include:
 
 ## Report a vulnerability
 
-Use [GitHub private vulnerability reporting](https://github.com/apolenkov/onec-ai-guide/security/advisories/new). Do not open a public issue.
+Use [GitHub private vulnerability reporting](https://github.com/apolenkov/onec-ai-guide-site/security/advisories/new). Do not open a public issue.
 
 Include the page or file, the steps to reproduce, the expected impact and a suggested fix if you have one. The maintainer replies in the advisory thread and coordinates the fix and disclosure there.
 
